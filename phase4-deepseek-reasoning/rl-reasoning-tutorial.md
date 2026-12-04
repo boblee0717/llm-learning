@@ -109,14 +109,13 @@ assert mean_pass_at_k(base, 8) > mean_pass_at_k(rl, 8)
 
 给定同一 prompt 的偏好对 $(y_w,y_l)$，赢家和输家分别是 $y_w$、$y_l$。在 Bradley–Terry 假设下偏好概率由奖励差决定。KL 正则化的最优策略形式是 $\pi^*(y\mid x)\propto \pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta)$。把奖励写回为相对 reference 的 log 概率比后，同一 prompt 下的归一化常数在两答案相减时抵消：
 
-$$
+```math
 z=\beta\left[
 \left(\log\pi_\theta(y_w\mid x)-\log\pi_\theta(y_l\mid x)\right)
--
-\left(\log\pi_{\mathrm{ref}}(y_w\mid x)-\log\pi_{\mathrm{ref}}(y_l\mid x)\right)
+- \left(\log\pi_{\mathrm{ref}}(y_w\mid x)-\log\pi_{\mathrm{ref}}(y_l\mid x)\right)
 \right],\qquad
 \mathcal L=-\log\sigma(z).
-$$
+```
 
 先看相对间隔，不只看当前模型是否偏好赢家。若 reference 的「赢家 logp − 输家 logp」为 1，当前策略为 2，取 $\beta=0.5$，则 $z=0.5$，loss 约 0.474；初始两种间隔相同则 $z=0$，loss 约 0.693。这不是要求赢家的绝对概率每一步都上升，而是直接优化相对于 reference 的成对间隔。
 
