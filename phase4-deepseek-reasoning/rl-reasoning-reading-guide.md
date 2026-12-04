@@ -1,0 +1,16 @@
+# 推理后训练：四篇论文对读
+
+配合第四阶段第 7–8 课。先读指定章节，或直接打开[完整教程：推理后训练实战课](rl-reasoning-tutorial.md)，边读边手算。
+
+Mac 本地另有 `papers/deepseek/DeepSeek-R1_Nature_2025.pdf` 和 `papers/efficient-training/Yue_RL_Reasoning_Beyond_the_Base_Model_NeurIPS_2025.pdf`；在 Git 上可打开下表的出版社与会议 PDF。
+
+| 论文 | 本地 PDF 与阅读位置 | 对读问题 |
+| --- | --- | --- |
+| DeepSeek-AI，**DeepSeek-R1**（Nature 2025） | [Nature 版 PDF](https://www.nature.com/articles/s41586-025-09422-z.pdf) · [期刊页面](https://www.nature.com/articles/s41586-025-09422-z)；看 Fig. 2 和 R1 的训练阶段 | 如果只允许删掉正式 R1 流水线的一步，先删哪一步？哪些指标会掉，哪些可能保持？先区分 R1-Zero 实验、R1 的训练和后续蒸馏。 |
+| Shao et al.，**DeepSeekMath**（2024） | [PDF](../papers/deepseek/DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning_2024.pdf) · [§4.1.1](https://arxiv.org/html/2402.03300v3#S4.SS1.SSS1)；从 §4 的目标函数开始 | GRPO 对 PPO 改了哪些项、保留了哪些项？哪些项相对所选目标改变了梯度权重？把组内基线、标准差归一化、序列长度平均和 KL 项分开看。 |
+| Yue et al.，**Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?**（NeurIPS 2025，Runner-Up） | [会议 PDF](https://proceedings.neurips.cc/paper_files/paper/2025/file/537d5aa768c2d534016a4d06f87bc8fb-Paper-Conference.pdf) · [作者案例](https://limit-of-rlvr.github.io/#case-study)；先看 Fig. 2 | 什么结果才支持 RL 增加了一种新的推理模式，而不是让已有解法更容易被采到？对照固定采样次数和固定总 token 预算，再想怎样验证策略能泛化。 |
+| Rafailov et al.，**DPO**（NeurIPS 2023，Runner-Up） | [本地作者版 PDF](../papers/efficient-training/Direct_Preference_Optimization_2023.pdf) · [会议页面](https://proceedings.nips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html)；先看 §3–4 | 标准离线 DPO 在训练时不从当前策略采样，放弃了什么？把「偏好数据最初怎么来的」和「训练中能否探索当前策略的新输出」分开。 |
+
+**十分钟入口：**先讨论 Yue。原先在 64 次采样下只有 RL 后模型解出的 4 道 AIME 2024 题，作者加大预算后用 RL 前的起点模型也解了出来（3 道在 1,024 次以内，另 1 道在 5,120 次采样时找到解）。这四个例子能挑战哪种结论？什么对照才能区分「更容易找到」和「学会一种新方法」？
+
+**可选延伸：**InstructGPT、AlphaProof、Absolute Zero、Dr. GRPO、spurious rewards、ScaleRL。

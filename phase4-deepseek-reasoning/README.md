@@ -309,11 +309,12 @@
 - [DeepSeekMath](https://arxiv.org/abs/2402.03300)
 - [DeepSeek-R1 paper](https://arxiv.org/abs/2501.12948)
 - [DeepSeek-R1 GitHub](https://github.com/deepseek-ai/DeepSeek-R1)
-- 本地 PDF：[DeepSeekMath](../papers/deepseek/DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning_2024.pdf)、[DeepSeek-R1](../papers/deepseek/DeepSeek-R1_Incentivizing_Reasoning_Capability_2025.pdf)
+- 本地 PDF：[DeepSeekMath](../papers/deepseek/DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning_2024.pdf)、[DeepSeek-R1 作者版](../papers/deepseek/DeepSeek-R1_Incentivizing_Reasoning_Capability_2025.pdf)
+- [推理后训练实战课](rl-reasoning-tutorial.md)：手算 GRPO、跑 pass@k 实验、对照 DPO；[四篇原文与讨论题](rl-reasoning-reading-guide.md)。
 
 **动手任务**
 
-- 画出 R1 pipeline：`base -> R1-Zero(RL) -> cold start SFT -> reasoning RL -> rejection sampling/SFT -> final RL -> distill`。
+- 分开画 R1-Zero 的直接 RL 实验、正式 R1 的训练流程与后续小模型蒸馏；标出拒绝采样的数据流。
 - 写一段 200 字复盘：为什么「没有 SFT 的 RL」能激发推理，但不一定适合直接给用户用？
 - 用同一批数学/代码/逻辑题，对比普通 instruct 模型和 R1 distill 模型。
 - 记录每道题的输出 token 数、是否答对、是否出现过度推理、是否格式混乱。
@@ -338,6 +339,7 @@
 - [DeepSeek-V3.1 官方发布](https://api-docs.deepseek.com/news/news250821)
 - [DeepSeek-V3.2 官方发布](https://api-docs.deepseek.com/news/news251201)
 - [OpenAI o1 System Card](https://openai.com/index/openai-o1-system-card/)
+- [推理后训练实战课 §3：Yue 的 pass@k 评测](rl-reasoning-tutorial.md#3-yue如何区分更容易采到和学了新解法)
 
 **动手任务**
 

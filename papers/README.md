@@ -192,6 +192,7 @@
 > 当前第 3 课采用 **90 分钟定点串读**，不做全文通读：Christiano 10 分钟 → Ziegler 20 分钟 → Stiennon 25 分钟 → InstructGPT 20 分钟 → 画演进图 15 分钟。随后立即回到 DPO self_write 与 DPO §3–4；完整章节、问题清单和 related work 取舍见 [精选阅读地图](alignment-reading-map.md)。
 >
 > 配合课程：第三阶段 [`03_rlhf.py`](../phase3-training/03_rlhf.py)（RLHF / DPO），第四阶段第 7 课（GRPO / R1 推理后训练）。
+> 延伸：[推理后训练四篇论文对读](../phase4-deepseek-reasoning/rl-reasoning-reading-guide.md)（R1、DeepSeekMath、Yue、DPO）。
 
 - **Proximal Policy Optimization Algorithms**（PPO, Schulman et al., 2017）
   - **状态**: 未读（RLHF 的默认优化算法）
