@@ -2,7 +2,15 @@
 
 配合第四阶段第 7–8 课。先读指定章节，或直接打开[完整教程：推理后训练实战课](rl-reasoning-tutorial.md)，边读边手算。
 
-Mac 本地另有 `papers/deepseek/DeepSeek-R1_Nature_2025.pdf` 和 `papers/efficient-training/Yue_RL_Reasoning_Beyond_the_Base_Model_NeurIPS_2025.pdf`；在 Git 上可打开下表的出版社与会议 PDF。
+仓库内可直接打开 [DeepSeek-R1（Nature 版）](../papers/deepseek/DeepSeek-R1_Nature_2025.pdf) 和 [Yue 等人的 RLVR 论文（NeurIPS 版）](../papers/efficient-training/Yue_RL_Reasoning_Beyond_the_Base_Model_NeurIPS_2025.pdf)。
+
+## R1 入门的 30 分钟
+
+1. **前 10 分钟，看一次回答怎样得到奖励。** 读 R1 论文 Methods 中的 “Rule-based rewards”。沿用刚练过的 token 概率，先只看正确性奖励：同一道算术题让模型答四次，每次生成一段过程和一个最终答案。给每条回答打分，想想评分器需要知道哪些信息。原实验还单独检查输出格式。
+2. **接下来 10 分钟，手算一次组内比较。** 假设四条回答格式都合格，正确性得分依次为 `[1, 0, 1, 0]`。算平均分，再用每条得分减去平均分。说说训练会鼓励哪些回答。这个练习只算 GRPO 优势的分子。
+3. **最后 10 分钟，读 Fig. 2。** 从 DeepSeek-V3-Base 出发，分别追踪 R1-Zero 实验和正式 R1 的训练起点。合上图，用一句话说清正式 R1 在第一轮推理强化学习之前，用什么数据做了什么训练。
+
+## 四篇论文对读
 
 | 论文 | 本地 PDF 与阅读位置 | 对读问题 |
 | --- | --- | --- |
