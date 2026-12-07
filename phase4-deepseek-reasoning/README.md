@@ -26,6 +26,8 @@
 | [学习节奏](#rhythm) | 和前面阶段一致的「读论文 -> 跑代码/实验 -> 复盘」节奏 |
 | [本地推理实验室](#local-lab) | 本阶段最重要的实战训练路线 |
 | [Benchmark 题库](benchmark_questions.md) | 数学、代码、逻辑、长上下文、服务压测题目 |
+| [推理后训练实战课](rl-reasoning-tutorial.md) · [四篇论文对读](rl-reasoning-reading-guide.md) | R1 管线、GRPO 手算、RLVR `pass@k` 与 DPO |
+| [RL 训推系统延伸路线](rl-infra-roadmap.md) | 从 `llm-systems-lab` 迁入的 6 篇 RL 系统专题（Rollout 长尾、训推不一致、MoE 路由翻转、权重同步、Go Verifier 沙箱、长 CoT 在线服务）与健康度仪表盘 |
 | [视频与课程材料](video_courses.md) | DeepLearning.AI、Stanford CS336、Hugging Face、中文 DeepSeek/R1 视频 |
 | [材料清单](#materials) | 必读论文、官方文档、实现框架 |
 | [实践项目](#projects) | 学完后能做的 4 个小项目 |
