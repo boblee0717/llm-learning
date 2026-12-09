@@ -21,4 +21,16 @@
 
 **十分钟入口：**先讨论 Yue。原先在 64 次采样下只有 RL 后模型解出的 4 道 AIME 2024 题，作者加大预算后用 RL 前的起点模型也解了出来（3 道在 1,024 次以内，另 1 道在 5,120 次采样时找到解）。这四个例子能挑战哪种结论？什么对照才能区分「更容易找到」和「学会一种新方法」？
 
-**可选延伸：**InstructGPT、AlphaProof、Absolute Zero、Dr. GRPO、spurious rewards、ScaleRL。
+**可选延伸：**InstructGPT、AlphaProof、Absolute Zero、spurious rewards、ScaleRL。
+
+### GRPO 周边 RL 算法速查（配合实战课第 2 节）
+
+| 算法 | 论文与链接 | 一句话定位 |
+| --- | --- | --- |
+| **RLOO** | Ahmadian et al., *Back to Basics: Revisiting REINFORCE-Style Optimization for Learning from Human Feedback in LLMs*（[arXiv:2402.14740](https://arxiv.org/abs/2402.14740)） | 无 Critic + 组内留一基线，无标准差归一化 |
+| **REINFORCE++** | Hu et al., *REINFORCE++: A Simple and Efficient Approach for Aligning Large Language Models*（[arXiv:2501.03262](https://arxiv.org/abs/2501.03262)） | 无 Critic + PPO clip + 全局 Batch 优势归一化 |
+| **Dr. GRPO** | Liu et al., *Understanding R1-Zero-Like Training: A Critical Perspective*（[arXiv:2503.20783](https://arxiv.org/abs/2503.20783)） | 去掉 $1/L_i$ 与 $\operatorname{std}(R)$，消除长度与难度偏置 |
+| **DAPO** | ByteDance Seed & Tsinghua AIR, *DAPO: An Open-Source LLM Reinforcement Learning System at Scale*（[arXiv:2503.14476](https://arxiv.org/abs/2503.14476)） | Clip-Higher、动态采样、Token-Level Loss、超长软塑形 |
+| **VAPO** | ByteDance Seed, *VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks*（[arXiv:2504.05118](https://arxiv.org/abs/2504.05118)） | 重修长 CoT 下的 Critic / Value 路线（长度自适应 GAE 等） |
+| **CISPO** | MiniMax, *MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention*（[arXiv:2506.13585](https://arxiv.org/abs/2506.13585)） | 裁剪重要性权重而非归零梯度，保住低概率反思词更新 |
+| **GSPO** | Qwen Team, *Group Sequence Policy Optimization*（[arXiv:2507.18071](https://arxiv.org/abs/2507.18071)） | 长度归一化序列级比率与裁剪，显著稳定 MoE 长 CoT RL |
