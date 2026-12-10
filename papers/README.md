@@ -13,7 +13,7 @@
 - `scaling-laws/`: 规模定律与 compute-optimal 训练论文
 - `vision-transformers/`: Vision Transformer 方向论文
 - `deepseek/`: DeepSeek MoE、Coder、Math、V2/V3/R1 系列论文
-- `frontier-llms/`: Llama 3、Qwen2.5 等现代开源 LLM 技术报告
+- `frontier-llms/`: Llama 3、Qwen2.5、MiMiMo 等现代前沿 LLM 技术报告与论文
 - `efficient-training/`: QLoRA、DPO、PPO、RLHF / RLAIF 等训练 / 微调 / 强化学习对齐论文
 - `instruction-tuning/`: FLAN、T0 等多任务指令微调与跨任务泛化论文
 - `alignment/`: 对齐目标、风险评估、隐私 / 公平性案例与行为修改论文
@@ -413,6 +413,21 @@
   - **建议读法**: 第一遍只读 Abstract + Figure 2 的三维 taxonomy，建立「存哪（internal weights/KV vs external 向量/文本/结构/分层）× 干什么（sensory / working / episodic / semantic / procedural）× 为谁服务（user-centric vs agent-centric）」；第二遍扫 §4–5，看记忆操作本身如何被 RL 训成可学习策略，以及 skill 如何通过 harness / context engineering 外化成可移植资产。评测清单与开放问题留到真做 memory 系统时再查。
   - **完成标准**: 能用自己的话画出三维地图，并回答三个问题——当前上下文窗口装不下时该切哪一层记忆、写入/召回/遗忘分别解决什么、为什么「记忆管理」本身也开始被训练而不只是手写启发式。
   - **一句话**: 把 2023–2025 年爆发的 agent memory 研究收成一张系统地图：记忆不只是外接知识库，而是长程 agent 持续积累经验、自我演化的基板。
+
+### 16. MiMiMo：700B 规模 Looped LM 与深度正则化（2026）
+
+> 主题：把 Looped Language Model 从百亿级首次扩到 700B MoE 并在长程 Agent 任务上验证，回答两个问题——循环到底该怎样共享权重，以及为什么它能在多轮重复稀缺数据上抗过拟合、压低生成 token 数。
+>
+> 配合阅读：架构上与 `llm-systems-lab` 额外专题 10（`YOCO/CED` 跨层 KV 复用与边界压缩）和 `HySparse2` 强相关；方法上可与第 11 节 KV Cache 压缩路线及第 7 节 DeepSeek-V3 对照阅读。
+
+- **Scaling Looped Language Models: Regularization and Efficiency in Depth**（Zeng et al., 2026）
+  - **状态**: 已备中文精读笔记
+  - **文件**: [Scaling_Looped_Language_Models_MiMiMo_2026.pdf](frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)
+  - **配套笔记**: [mimimo_looped_lm_2026.md](notes/mimimo_looped_lm_2026.md)
+  - **来源**: [arxiv.org/abs/2612.13385](https://arxiv.org/abs/2612.13385)、底层注意力基座 [HySparse2 / arxiv.org/abs/2609.26368](https://arxiv.org/abs/2609.26368)
+  - **作者**: Boyi Zeng, Jianyu Wei, Bo Yang, Zekang Li, Shijie Cao, Zhouhan Lin, Fuli Luo（小米大模型团队 LLM-Core / 上海交通大学 LUMIA Lab）
+  - **建议读法**: 先读精读笔记建立五种加深方案的对照表，再翻原文 Figure 2、Figure A.1 与 Section 3–5；重点抓「只共享 98% 参数的路由专家而保留 Attention/Router/Norm 独立（+0.74% 参数打平 +38.2% Depth Upcycling）」「重复数据下的结构自正则化（8× 源验证降 0.105、重训下 79% 专家漂移对比）」「同题均通过子集生成 token 仍少 14%–38%」三条主线。
+  - **一句话**: 在 708.9B 稀疏 MoE 与 HySparse2 底座上引入整块两遍的 Expert-Tied Loop（命名为 **MiMiMo**），以 0.74% 参数增量在多轮 Agent 微调中做到比 Depth Upcycling 更稳的泛化、更高的代码/工作流通过率与更短的 rollout 轨迹。
 
 ## 阅读技巧
 
