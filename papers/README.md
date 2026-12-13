@@ -7,7 +7,7 @@
 - `core-transformers/`: Transformer、GPT、BERT、InstructGPT 等主线论文
 - `attention-extensions/`: 位置编码、Self-Attention 表达能力、线性注意力等延伸论文
 - `efficient-transformers/`: 高效 Transformer 与长上下文 benchmark / survey
-- `kv-cache/`: KV Cache 推理优化（MQA / GQA / PagedAttention / FlashAttention）
+- `kv-cache/`: KV Cache 推理优化（MQA / GQA / YOCO / PagedAttention / FlashAttention）
 - `distributed-training/`: 分布式训练与显存切分（ZeRO / FSDP 等多卡训练）
 - `performance-engineering/`: 性能估算、测量、访存与热点优化的工程方法文章
 - `scaling-laws/`: 规模定律与 compute-optimal 训练论文
@@ -300,11 +300,11 @@
 - **一句话**: 工具调用型 agent 真正需要的不是更长上下文，而是「行动时刻的决策相关证据」；提出 Counterfactual-Inspired Context Layer (CICL)，构建实例上下文图、按「对下一步动作的预期影响」而非语义相似度给候选证据打分排序，再压缩成带类型的 memory cards——在 SWE-bench Verified 上把检索 hit@1 从 0.58 提到 0.78，并在压缩模式下每条 query 平均省下约 45 个 token。
 - **对照阅读**: 先用下面的 Agent Memory 综述建立「记忆三维地图」，再读 CICL 看「决策时刻该召回什么」这一具体切口。
 
-### 11. KV Cache 推理优化（2019-2023）
+### 11. KV Cache 推理优化（2019–2024）
 
-> 主题：自回归推理时，把历史 token 的 Key / Value 缓存下来避免重复计算，是 LLM 推理提速的核心。这条线索从「砍注意力头共享 KV」一路压到「低维潜向量」，再到「系统层显存管理」。
+> 先跑[标准 KV Cache 演示](../phase3-training/kv_cache_numpy_demo.py)，看生成下一步时哪些历史计算可以复用。再读 MQA / GQA，理解同一层里多个查询头怎样共享 KV。接着读 [YOCO 教程](notes/yoco_2024.md)，看不同层怎样共用一份全局 KV。
 >
-> 建议读法：先理解标准 KV Cache 的动机（用显存换算力，单步注意力从 O(n²) 降到 O(n)），再按 MQA → GQA → PagedAttention → FlashAttention 顺序读，最后回到 [`deepseek/DeepSeek-V2`](deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 的 MLA，串成「KV Cache 怎么越压越小」的主线。
+> 另有三个角度可以对照。PagedAttention 管理缓存的显存分配，FlashAttention 减少注意力计算中的数据搬运，[DeepSeek-V2](deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 的 MLA 压缩每个位置需要保存的表示。
 >
 > 配合课程：第三阶段「推理优化」；与 [`attention-extensions/Transformers are RNNs`](attention-extensions/Transformers_are_RNNs_Fast_Autoregressive_Transformers_with_Linear_Attention_2020.pdf)（线性注意力 = 用固定大小状态替代无限增长的 KV Cache）对照阅读。
 
@@ -321,6 +321,14 @@
   - **来源**: [arxiv.org/abs/2305.13245](https://arxiv.org/abs/2305.13245)
   - **作者**: Joshua Ainslie, James Lee-Thorp, Santiago Ontañón, et al. (Google)
   - **一句话**: MHA 与 MQA 的折中，把注意力头分组、每组共享一份 K、V，在质量和 KV Cache 大小间取平衡；Llama 2/3 等主流模型采用。
+
+- **You Only Cache Once: Decoder-Decoder Architectures for Language Models**（YOCO, 2024）
+  - **状态**　原文和中文教程已备，待精读
+  - **文件**　[You_Only_Cache_Once_YOCO_2024.pdf](kv-cache/You_Only_Cache_Once_YOCO_2024.pdf) · [arXiv:2405.05254v2](https://arxiv.org/abs/2405.05254v2)
+  - **作者**　Yutao Sun、Li Dong、Yi Zhu、Shaohan Huang、Wenhui Wang、Shuming Ma、Quanlu Zhang、Jianyong Wang、Furu Wei（Microsoft Research / 清华大学）
+  - **配套材料**　[中文教程](notes/yoco_2024.md) · [NumPy 实验](../phase3-training/yoco_numpy_demo.py) · [MiMiMo 笔记 §4](notes/mimimo_looped_lm_2026.md)
+  - **建议读法**　先看第 2 页脚注 2、第 3–4 页图 2–3 和式 (2)–(3)，再看 §3 的滑窗与门控保持机制，最后对照 §4.4 的显存、预填充延迟与吞吐量。
+  - **核心问题**　后半段各层用自己的 Q 查询同一份全局 KV。只预测下一个 token 时，为什么能省去历史位置的 Q，却要保留这些位置的 K、V？
 
 - **Efficient Memory Management for Large Language Model Serving with PagedAttention**（vLLM, 2023）
   - **状态**: 未读
@@ -418,7 +426,7 @@
 
 > 主题：把 Looped Language Model 从百亿级首次扩到 700B MoE 并在长程 Agent 任务上验证，回答两个问题——循环到底该怎样共享权重，以及为什么它能在多轮重复稀缺数据上抗过拟合、压低生成 token 数。
 >
-> 配合阅读：架构上与 YOCO/CED 的跨层 KV 复用、边界压缩和 `HySparse2` 强相关；方法上可与第 11 节 KV Cache 压缩路线及第 7 节 DeepSeek-V3 对照阅读。
+> 配合阅读时，先用 [YOCO 教程](notes/yoco_2024.md) 理解跨层共享，再看 HySparse2 的 KV Bridging 和 KV Reuse。模型架构可对照第 7 节 DeepSeek-V3。
 
 - **Scaling Looped Language Models: Regularization and Efficiency in Depth**（Zeng et al., 2026）
   - **状态**: 已备中文精读笔记

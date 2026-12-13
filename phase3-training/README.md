@@ -152,6 +152,7 @@ pip install -r requirements.txt
 - 投机解码（Speculative Decoding）：用 draft 猜多个 token，再由 target 并行验收
 - **与 LLM 的关系**：这些方法分别优化串行生成、采样行为和 KV Cache 显存/调度
 - **附加演示** `kv_cache_numpy_demo.py`：纯 NumPy 手写的 KV Cache 最小对照版（无缓存整段重算 vs 有缓存逐 token，验证结果一致 + 投影次数 O(n²) vs O(n) + 显存估算），配合 `papers/kv-cache/` 的 MQA / GQA / PagedAttention / FlashAttention 一起看
+- **跨层 KV 共享选读**　[YOCO 论文教程](../papers/notes/yoco_2024.md)配有 [NumPy 实验](yoco_numpy_demo.py)。在仓库根目录运行 `python phase3-training/yoco_numpy_demo.py`，对比后半段算全部位置、只算末行和误删历史 KV 时的预测。
 
 ### 第 5 课：分布式训练专题（待补）
 

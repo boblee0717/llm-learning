@@ -8,6 +8,8 @@
 
 2026-12-13 [小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读到 §2 Setup 的 Base model 第三句，结合图 2a 和图 A.1 区分了 Cross-Decoder 的 KV Bridging 与 KV Reuse。**下次从第 3 页图 2 下方的 “In an MoE layer…” 继续逐句精读。**
 
+跨层 KV 共享的背景资料已备好，可按需查阅 [YOCO 原文](papers/kv-cache/You_Only_Cache_Once_YOCO_2024.pdf)、[中文教程](papers/notes/yoco_2024.md)和 [NumPy 实验](phase3-training/yoco_numpy_demo.py)。
+
 最近一次基础复习（2026-12-05）手算了交叉熵和困惑度。下次先用新例子复查 logits 与标签的形状，再接 LoRA。详细记录见 [learning-progress.md](learning-progress.md)。
 
 ## 项目结构
@@ -61,6 +63,7 @@ llm-learning/
 │   ├── 04_inference_optimization.py      # KV Cache、采样策略、投机解码
 │   ├── 04_gpu_experiments.py             # 真实 GPU(4060) 推理基准与显存峰值实验
 │   ├── kv_cache_numpy_demo.py            # 纯 NumPy 最小 KV Cache 对照演示
+│   ├── yoco_numpy_demo.py                # YOCO 跨层共享 KV 与首个 token 的预测
 │   └── README.md
 │
 ├── phase4-deepseek-reasoning/        # 第四阶段：DeepSeek 与推理优化
@@ -78,7 +81,7 @@ llm-learning/
 │   ├── core-transformers/                # Transformer / GPT / BERT / InstructGPT 主线论文
 │   ├── attention-extensions/             # 位置编码、Self-Attention、线性注意力延伸论文
 │   ├── efficient-transformers/           # 高效 Transformer 与长上下文论文
-│   ├── kv-cache/                         # KV Cache 推理优化（MQA/GQA/PagedAttention/FlashAttention）
+│   ├── kv-cache/                         # KV Cache 推理优化（MQA/GQA/YOCO/PagedAttention/FlashAttention）
 │   ├── distributed-training/             # 分布式训练与显存切分（ZeRO / FSDP）
 │   ├── performance-engineering/           # 性能估算、测量、访存与热点优化方法
 │   ├── scaling-laws/                     # 规模定律与 compute-optimal 训练论文（配第二阶段第 6 课）
@@ -276,6 +279,7 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 | GRPO（在 DeepSeekMath 内） | 2024 | PPO 变体，去掉 value model，用组内相对得分当基线；DeepSeek-R1 推理型 RL 核心 |
 | ZeRO（Rajbhandari et al.） | 2020 | 分布式训练显存切分：把优化器状态/梯度/参数沿 N 卡切成 1/N，训得起万亿参数；FSDP 的鼻祖 |
 | DeepSeek / 现代开源 LLM 论文清单 | 2023-2025 | MoE、MLA、代码/数学数据、推理型 RL、QLoRA、DPO |
+| [You Only Cache Once（YOCO）](papers/notes/yoco_2024.md) | 2024 | Self-Decoder 构建全局 KV，Cross-Decoder 各层复用。用[实验](phase3-training/yoco_numpy_demo.py)验证只算末行也能得到相同的下一词 logits。 |
 | [Scaling Looped Language Models（MiMiMo）](papers/notes/mimimo_looped_lm_2026.md) | 2026 | 已读摘要和引言，§2 Setup 进行中。读到滑动窗口注意力与跨层 KV 共享。 |
 | 检索增强 RAG 三件套（REALM / RAG / RETRO） | 2020-2021 | 知识不必全压进参数，可在预训练/生成时从外部知识库检索——RAG 系统的源头 |
 | Harness engineering（OpenAI） | 2026 | Agent 为先：人设计环境与反馈回路，Codex 产出代码与工程资产 |
