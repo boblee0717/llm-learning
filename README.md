@@ -6,7 +6,7 @@
 
 已完成底座：第一阶段前三课、第二阶段全部 6 课（含从零 GPT 与 Scaling Law）、**第三阶段第 1 课 LoRA（一刷 + 2026-09 二刷 6/6 TODO 关课）+ 第 2 课量化（一刷 6/6 TODO + 2026-09 二刷 Part 1–4 & TODO-1~4）+ 第 3 课 RLHF（Part 1–5 精读 + `dpo_loss` TODO）+ 第 4 课推理优化（Part 1–2 KV Cache 精读 + 真实 4060 GPU 附加实验 [`04_gpu_experiments.py`](phase3-training/04_gpu_experiments.py)）**。
 
-2026-12-12 逐句读完[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)第 1 页摘要，结合 DeepSWE 数据估算了每成功解决一个任务的生成成本。**下次从第 2 页 §1 Introduction 第一句继续精读。**
+2026-12-13 [小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)精读至 §1 Introduction，对照继续预训练和从头训练的结果，区分循环顺序与权重共享范围的影响。**下次从第 2 页 §2 Setup 第一句开始，按原文逐句精读。**
 
 最近一次基础复习（2026-12-05）手算了交叉熵和困惑度。下次先用新例子复查 logits 与标签的形状，再接 LoRA。详细记录见 [learning-progress.md](learning-progress.md)。
 
@@ -276,7 +276,7 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 | GRPO（在 DeepSeekMath 内） | 2024 | PPO 变体，去掉 value model，用组内相对得分当基线；DeepSeek-R1 推理型 RL 核心 |
 | ZeRO（Rajbhandari et al.） | 2020 | 分布式训练显存切分：把优化器状态/梯度/参数沿 N 卡切成 1/N，训得起万亿参数；FSDP 的鼻祖 |
 | DeepSeek / 现代开源 LLM 论文清单 | 2023-2025 | MoE、MLA、代码/数学数据、推理型 RL、QLoRA、DPO |
-| [Scaling Looped Language Models（MiMiMo）](papers/notes/mimimo_looped_lm_2026.md) | 2026 | 已读完摘要。两遍计算共享路由专家，观察权重共享对过拟合和 Agent 生成长度的影响。 |
+| [Scaling Looped Language Models（MiMiMo）](papers/notes/mimimo_looped_lm_2026.md) | 2026 | 已读摘要和 §1 Introduction。比较逐层循环、整块循环和仅共享路由专家的方案。 |
 | 检索增强 RAG 三件套（REALM / RAG / RETRO） | 2020-2021 | 知识不必全压进参数，可在预训练/生成时从外部知识库检索——RAG 系统的源头 |
 | Harness engineering（OpenAI） | 2026 | Agent 为先：人设计环境与反馈回路，Codex 产出代码与工程资产 |
 | Harness Engineering Is Cybernetics（George Zhang，X 原文） | 2026 | 将 Harness 置于控制论史：反馈回路在架构层闭合时的工程含义 |
