@@ -15,6 +15,12 @@
 
 ## 进展记录
 
+- 2026-12-13（续）：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §2 Setup 的 Base model 前三句（第 2–3 页）。下次从第 3 页图 2 下方的 “In an MoE layer, a router sends each token to 8 of 384 experts…” 接读，每次一两句，先看原文再讨论。**
+  - **正则化**：复盘 §1 和图 6–8。L2 惩罚较大的权重，能间接限制模型对输入扰动的敏感度。MiMiMo 让两遍计算共用同一套路由专家，限制了两份参数独立拟合重复样本的自由度。
+  - **Self-Decoder（L0–23）**：窗口含当前位置时，连续 L 层宽度为 W 的因果滑窗最多覆盖 `1 + L × (W − 1)` 个位置。L0–10 的 11 层滑窗最多覆盖 5622 个位置。L11、L23 允许模型用不同深度的 Q 直接检索全部可见历史。
+  - **Cross-Decoder（L24–46）**：对照图 2a 和图 A.1，L29 用第二遍 L23 的输入和自己的投影权重生成 K、V（KV Bridging）。L30–34 直接复用 L29 的 K、V 和选中的位置（KV Reuse），各层仍用自己的 Q 计算注意力。
+  - **推理延伸**：查读 [HySparse2 §3.2–3.5](https://arxiv.org/pdf/2609.26368#page=4) 和 [§4.5 消融实验](https://arxiv.org/pdf/2609.26368#page=11)。构建历史 KV 缓存时可以跳过 Cross-Decoder。留待复习的问题是，生成首个新 token 的 logits 还需要哪些计算？
+
 - 2026-12-13：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)精读至第 2 页 §1 Introduction。下次从同页 §2 Setup 标题下的第一句开始，先读原文，再逐句翻译和讨论。**
   - **循环顺序**：Layer Loop 逐层重复（`AABBCC`），Model Loop 整块重复（`ABCABC`）。两者共享全部权重，执行次数相同。整块循环让第二遍的 A 读到第一遍 C 的输出。从头训练时整块循环仍然占优，说明保留预训练时的层间连接只能解释部分现象。
   - **共享范围**：对照附录 C 和表 E.2、E.3，固定 24.1B 模型规模后，继续预训练时仅共享路由专家的验证损失更低（1.357 对 1.363），从头训练时全共享更低（1.402 对 1.419）。这些数值取自重复数据来源的验证集。两组实验的初始权重和峰值学习率均有差异，排名反转的原因仍需进一步验证。
