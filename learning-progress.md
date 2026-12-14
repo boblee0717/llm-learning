@@ -15,10 +15,11 @@
 
 ## 进展记录
 
-- 2026-12-14（续）：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §3 What to Repeat and What to Share 全节（第 4–6 页）及图 3、图 4、图 5。下次从第 6 页 §4 Looping Is Self-Regularizing 开头接读，继续每次一两句，先看原文再讨论。**
+- 2026-12-14（续）：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §3 What to Repeat and What to Share 全节与 §4.1（第 4–7 页）及图 3–6。下次从第 7 页 §4.2 Under Heavier Training, the Loop Overtakes Depth Upcycling 开头接读，继续每次一两句，先看原文再讨论。**
   - **整块循环 vs 逐层重复**：同权重、同算力下，67B SFT 节点 Layer Loop 验证 loss 降幅仅 Model Loop 一半（`-0.027` vs `-0.053`），DeepSWE 落后 16.2 pt（`22.7%` vs `38.9%`）并提前停训；24B 12 层模型的 CPT 与 From-scratch 两组实验全部 6 个检查点均由 Model Loop 完胜，排除了“仅因破坏预训练层间接口”的解释。
   - **为何限定“在预训练模型中”只共享专家**：拆清两组从头训练对比——替代 Upcycling 的 18 层独立模型在重复数据上严重过拟合（`1.561` vs 12 层 Vanilla `1.456`）；而 Expert-tied vs Model Loop 在预训练热启动下因两遍独立控制通路从同一层对齐起步，Expert-tied 在 SFT 与 CPT 全程领先（图 3、图 4，DeepSWE 领先 6.8 pt），但在从头训练时各自随机初始化导致反被全共享 Model Loop 反超 `0.016`（表 E.3）。
   - **1/50 参数打平 Upcycling（图 5）**：相同计算量下 Expert-tied 仅增 `5.3B（+0.74%）` 参数（Upcycling 增 `271B / +38%`），40B tokens 起稳居全场最低验证 loss（`0.571` vs `0.573`）与 held-out loss（`1.699` vs `1.702`），三大基准与 Upcycling 基本打平（DeepSWE `44.0%` vs `45.1%`、AutomationBench `44.3%` vs `44.8%`、内部基准 `49.7%` vs `47.2%`）；第二份专家权重只换来训练 loss 低 `0.017`，对未见数据零收益。
+  - **§4.1 自正则化指纹与图 6 剪刀差**：700B SFT 到 87B tokens 时，Loop 训练 loss 反比 Vanilla 高 `+0.014`，验证 loss 低 `-0.072（-11%）`、held-out 低 `-0.057（-3.2%）`，且验证过拟合反弹幅度压低近半（`+0.042` vs `+0.082`）。前 46B 新样本期及附录 D 无重复 SFT 中 Loop 训练 loss 全程低于 Vanilla，排除了拟合能力不足；图 6a 显示 1×/2–3× 源上已见与未见样本均优于 Vanilla，4–6×/8× 源张开剪刀差（8× 已见 `+0.029`、未见 `-0.089`），三种循环均有正则化指纹，Expert-tied 泛化最强。
 
 - 2026-12-14：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §2 Setup 全节（第 3–4 页：`Base model` 尾句、`Three loops`、`Models we compare with`、`Fine-tuning`、`Evaluation` 及 `Continued pretraining / From scratch`）。下次从第 4 页底 §3 What to Repeat and What to Share 接读，继续每次一两句，先看原文再讨论。**
   - **复习回扣（Cross-Decoder 首 token）**：答出需计算 Cross-Decoder 的 `Q`，补全只需让**提示词最后一个 token** 携带边界向量，单行走完 Cross-Decoder 各层（`Q` 查共享 KV + FFN/MoE）与输出头（LM Head）即可得到首个新 token 的 logits，前面历史位置在 Cross-Decoder 中全部跳过。

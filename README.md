@@ -6,7 +6,7 @@
 
 已完成底座：第一阶段前三课、第二阶段全部 6 课（含从零 GPT 与 Scaling Law）、**第三阶段第 1 课 LoRA（一刷 + 2026-09 二刷 6/6 TODO 关课）+ 第 2 课量化（一刷 6/6 TODO + 2026-09 二刷 Part 1–4 & TODO-1~4）+ 第 3 课 RLHF（Part 1–5 精读 + `dpo_loss` TODO）+ 第 4 课推理优化（Part 1–2 KV Cache 精读 + 真实 4060 GPU 附加实验 [`04_gpu_experiments.py`](phase3-training/04_gpu_experiments.py)）**。
 
-2026-12-14 [小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §3 What to Repeat and What to Share 全节并解读图 3–5，确认整块循环在热启动与从头训练下均优于逐层重复，厘清预训练限定下只共享专家胜出、以及 1/50 新增参数打平 Upcycling 的实证结果。**下次从第 6 页 §4 Looping Is Self-Regularizing 开头继续逐句精读。**
+2026-12-14 [小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §3 全节与 §4.1（图 3–6），确认整块循环优于逐层重复、1/50 新增参数打平 Upcycling，并看清重复数据下“训练 loss 更高、验证 loss 更低”的正则化剪刀差。**下次从第 7 页 §4.2 Under Heavier Training, the Loop Overtakes Depth Upcycling 开头继续逐句精读。**
 
 跨层 KV 共享的背景资料已备好，可按需查阅 [YOCO 原文](papers/kv-cache/You_Only_Cache_Once_YOCO_2024.pdf)、[中文教程](papers/notes/yoco_2024.md)和 [NumPy 实验](phase3-training/yoco_numpy_demo.py)。
 
@@ -280,7 +280,7 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 | ZeRO（Rajbhandari et al.） | 2020 | 分布式训练显存切分：把优化器状态/梯度/参数沿 N 卡切成 1/N，训得起万亿参数；FSDP 的鼻祖 |
 | DeepSeek / 现代开源 LLM 论文清单 | 2023-2025 | MoE、MLA、代码/数学数据、推理型 RL、QLoRA、DPO |
 | [You Only Cache Once（YOCO）](papers/notes/yoco_2024.md) | 2024 | Self-Decoder 构建全局 KV，Cross-Decoder 各层复用。用[实验](phase3-training/yoco_numpy_demo.py)验证只算末行也能得到相同的下一词 logits。 |
-| [Scaling Looped Language Models（MiMiMo）](papers/notes/mimimo_looped_lm_2026.md) | 2026 | 已读摘要、§1 引言、§2 Setup 与 §3 全节（含图 3–5：整块 vs 逐层、预训练只共享专家及 1/50 参数打平 Upcycling），下一步进 §4。 |
+| [Scaling Looped Language Models（MiMiMo）](papers/notes/mimimo_looped_lm_2026.md) | 2026 | 已读摘要、§1–§3 与 §4.1（含图 3–6：整块 vs 逐层、预训练只共享专家、1/50 参数打平 Upcycling 及重复数据自正则化），下一步进 §4.2。 |
 | 检索增强 RAG 三件套（REALM / RAG / RETRO） | 2020-2021 | 知识不必全压进参数，可在预训练/生成时从外部知识库检索——RAG 系统的源头 |
 | Harness engineering（OpenAI） | 2026 | Agent 为先：人设计环境与反馈回路，Codex 产出代码与工程资产 |
 | Harness Engineering Is Cybernetics（George Zhang，X 原文） | 2026 | 将 Harness 置于控制论史：反馈回路在架构层闭合时的工程含义 |
