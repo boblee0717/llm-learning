@@ -15,6 +15,12 @@
 
 ## 进展记录
 
+- 2026-12-14：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §2 Setup 全节（第 3–4 页：`Base model` 尾句、`Three loops`、`Models we compare with`、`Fine-tuning`、`Evaluation` 及 `Continued pretraining / From scratch`）。下次从第 4 页底 §3 What to Repeat and What to Share 接读，继续每次一两句，先看原文再讨论。**
+  - **复习回扣（Cross-Decoder 首 token）**：答出需计算 Cross-Decoder 的 `Q`，补全只需让**提示词最后一个 token** 携带边界向量，单行走完 Cross-Decoder 各层（`Q` 查共享 KV + FFN/MoE）与输出头（LM Head）即可得到首个新 token 的 logits，前面历史位置在 Cross-Decoder 中全部跳过。
+  - **Expert-tied loop 与独立 Router**：对照附录 A 确认两遍仅绑定 384 个 routed experts（265.8B，占循环块 98%）；Attention、Router、常驻共享专家、专家隐空间投影、Norm 和 mHC 残差混合参数每遍各有独立拷贝（均从预训练原层起步，共 +5.26B / +0.74%）。独立 Router 让 Pass 2 能针对深层精炼状态按新打分标准调用同一池子专家，避免与 Pass 1 浅层分布互相牵制。
+  - **SFT 数据与双未见集设计**：700B SFT 共 87B tokens（158 源，均值 84K tokens 中约 1/3 受监督，50B 起 92% 为重复样本）；同源未见 `validation`（8,555 条，按 1 / 2–3 / 4–6 / 8 次分桶）专门抓源内过拟合，异源 `held-out`（5,047 条，36 外部源）测跨分布泛化。
+  - **24B CPT 作为「加压放大镜」**：第 0 步时 Upcycling 两份专家拷贝完全相同（距离 0%）；700B SFT 步数和学习率较温和，结束时仅偏离 **5.2%**（Figure 7c），事实上仍近似软共享。24B CPT 用 162B tokens、30 倍学习率把 20B 高质量子集重复 6.9 遍，将两份专家拉扯偏离到 **79%**，Upcycling 验证 loss 才彻底反弹并劣于 12 层 Vanilla（`+0.020` vs MiMiMo `-0.060`），坐实正则化来自权重共享而非深度本身；24B From-scratch 则剥离热启动干扰，验证整块循环本身更强，同时暴露 Expert-tied 依赖预训练热启动的适用边界。
+
 - 2026-12-13（续）：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §2 Setup 的 Base model 前三句（第 2–3 页）。下次从第 3 页图 2 下方的 “In an MoE layer, a router sends each token to 8 of 384 experts…” 接读，每次一两句，先看原文再讨论。**
   - **正则化**：复盘 §1 和图 6–8。L2 惩罚较大的权重，能间接限制模型对输入扰动的敏感度。MiMiMo 让两遍计算共用同一套路由专家，限制了两份参数独立拟合重复样本的自由度。
   - **Self-Decoder（L0–23）**：窗口含当前位置时，连续 L 层宽度为 W 的因果滑窗最多覆盖 `1 + L × (W − 1)` 个位置。L0–10 的 11 层滑窗最多覆盖 5622 个位置。L11、L23 允许模型用不同深度的 Q 直接检索全部可见历史。
