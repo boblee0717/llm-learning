@@ -6,9 +6,11 @@
 
 已完成底座：第一阶段前三课、第二阶段全部 6 课（含从零 GPT 与 Scaling Law）、**第三阶段第 1 课 LoRA（一刷 + 2026-09 二刷 6/6 TODO 关课）+ 第 2 课量化（一刷 6/6 TODO + 2026-09 二刷 Part 1–4 & TODO-1~4）+ 第 3 课 RLHF（Part 1–5 精读 + `dpo_loss` TODO）+ 第 4 课推理优化（Part 1–2 KV Cache 精读 + 真实 4060 GPU 附加实验 [`04_gpu_experiments.py`](phase3-training/04_gpu_experiments.py)）**。
 
-2026-12-14 [小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §3 全节与 §4.1（图 3–6），确认整块循环优于逐层重复、1/50 新增参数打平 Upcycling，并看清重复数据下“训练 loss 更高、验证 loss 更低”的正则化剪刀差。**下次从第 7 页 §4.2 Under Heavier Training, the Loop Overtakes Depth Upcycling 开头继续逐句精读。**
+2026-12-15 按「宁缺毋滥、聚焦源头级工作与训推系统/核心后训练主线」原则精简论文学习计划：移出 34 篇增量改进、大厂实证报告、历史过渡及偏离主线论文；[小米 MiMiMo 论文](papers/notes/mimimo_looped_lm_2026.md)已在读完 §1–§4.1（整块循环 + 共享路由专家 + 重复数据自正则化）后**终止逐句续读**，不再继续 §4.2。精选清单见 [papers/README.md](papers/README.md)。
 
 跨层 KV 共享的背景资料已备好，可按需查阅 [YOCO 原文](papers/kv-cache/You_Only_Cache_Once_YOCO_2024.pdf)、[中文教程](papers/notes/yoco_2024.md)和 [NumPy 实验](phase3-training/yoco_numpy_demo.py)。
+
+2026-12-12 整理订阅号文章[《什么是 DeepSeek-R1》](phase4-deepseek-reasoning/r1-wechat/README.md)。从一个编程例子介绍推理模型的工作方式、训练过程、评测结果和蒸馏模型。更多推导和实验细节见 [R1 精读长稿](phase4-deepseek-reasoning/r1-wechat/deep-dive.md)。
 
 最近一次基础复习（2026-12-05）手算了交叉熵和困惑度。下次先用新例子复查 logits 与标签的形状，再接 LoRA。详细记录见 [learning-progress.md](learning-progress.md)。
 
@@ -77,27 +79,17 @@ llm-learning/
 │   ├── 02_tool_calling.py                # tool 注册表、dispatcher、参数校验、错误回灌
 │   └── 03_agent_runtime.py               # run/step、checkpoint/resume、trace 与成本报告
 │
-├── papers/                          # 论文库
-│   ├── core-transformers/                # Transformer / GPT / BERT / InstructGPT 主线论文
-│   ├── attention-extensions/             # 位置编码、Self-Attention、线性注意力延伸论文
-│   ├── efficient-transformers/           # 高效 Transformer 与长上下文论文
+├── papers/                          # 论文库（2026-12-15 已按「宁缺毋滥」原则精简学习计划）
+│   ├── core-transformers/                # Transformer / GPT / BERT / InstructGPT 主线经典
 │   ├── kv-cache/                         # KV Cache 推理优化（MQA/GQA/YOCO/PagedAttention/FlashAttention）
 │   ├── distributed-training/             # 分布式训练与显存切分（ZeRO / FSDP）
-│   ├── performance-engineering/           # 性能估算、测量、访存与热点优化方法
-│   ├── scaling-laws/                     # 规模定律与 compute-optimal 训练论文（配第二阶段第 6 课）
-│   ├── vision-transformers/              # Vision Transformer 论文
-│   ├── deepseek/                         # DeepSeek MoE / Coder / Math / V2 / V3 / R1
-│   ├── frontier-llms/                    # Llama 3、Qwen2.5 等现代开源 LLM 技术报告
-│   ├── efficient-training/               # QLoRA、DPO、PPO、RLHF/RLAIF 等训练 / 微调 / 强化学习对齐论文
-│   ├── instruction-tuning/               # FLAN / T0 多任务指令微调与跨任务泛化
-│   ├── alignment/                        # 对齐目标、风险评估、隐私 / 公平性与行为修改
-│   ├── agents/                           # Agent 记忆 / 上下文工程（CICL、Agent Memory 综述）
-│   ├── retrieval-augmented/              # 检索增强 RAG（REALM / RAG / RETRO）
-│   ├── foundations/                      # 跨学科思想源头论文（如 Anderson《More Is Different》/ 涌现）
-│   ├── frontier-ai-2024-2025.md          # 现代前沿论文清单，含训练 / 视频材料
-│   ├── alignment-reading-map.md           # InstructGPT Related Work 精选阅读路线
-│   ├── notes/                            # 论文精读笔记（含 scaling_laws_kaplan_2020.md / chinchilla_compute_optimal_2022.md）
-│   └── README.md                         # 论文阅读顺序与建议
+│   ├── performance-engineering/           # 性能估算、测量、访存与热点优化方法（Performance Hints）
+│   ├── scaling-laws/                     # 规模定律与大 Batch 训练论文（Kaplan / Chinchilla / Large-Batch）
+│   ├── deepseek/                         # DeepSeek MoE / V2(MLA) / V3(DualPipe/FP8/MTP) / Math(GRPO) / R1
+│   ├── efficient-training/               # PPO / DPO / QLoRA / Yue RLVR 核心后训练与微调论文
+│   ├── frontier-ai-2024-2025.md          # DeepSeek 与核心后训练 / 微调精选清单（7 篇）
+│   ├── notes/                            # 论文精读笔记
+│   └── README.md                         # 精选论文学习计划（已移出的历史 PDF 目录保留作冷归档）
 │
 ├── karpathy-best-resources.md       # Karpathy 精选文章/视频与学习路径
 ├── github-copilot-claude-code.md    # GitHub Copilot + Claude Code 配置指南
@@ -227,7 +219,7 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 | 第 4 课 | Attention Kernel 与长上下文 | FlashAttention、稀疏注意力、DeepSeek-V4 DSA |
 | 第 5 课 | Serving Runtime | vLLM、SGLang、TensorRT-LLM、PagedAttention、continuous batching |
 | 第 6 课 | 解码加速 | Speculative Decoding、draft model、DeepSeek-V3 MTP |
-| 第 7 课 | 推理能力后训练 | DeepSeekMath、GRPO、R1-Zero、cold start、RL reasoning |
+| 第 7 课 | 推理能力后训练 | DeepSeekMath、GRPO、R1-Zero、cold start、RL reasoning（[什么是 DeepSeek-R1](phase4-deepseek-reasoning/r1-wechat/README.md) · [论文精读](phase4-deepseek-reasoning/r1-wechat/deep-dive.md)） |
 | 第 8 课 | 蒸馏与测试时计算 | reasoning distillation、self-consistency、budgeted thinking、评测 |
 
 > 详见 [phase4-deepseek-reasoning/README.md](phase4-deepseek-reasoning/README.md)
@@ -251,43 +243,30 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 
 > 详见 [phase5-agent-architecture/README.md](phase5-agent-architecture/README.md)
 
-### 核心论文
+### 核心论文（宁缺毋滥精选）
 
-配合第二阶段一起阅读：
+只保留**源头级 / 改格局**或强绑定**训推系统、推理优化、KV Cache、并行调度、核心后训练**主线的论文：
 
 | 论文 | 年份 | 一句话概括 |
 |------|------|-----------|
-| Attention Is All You Need | 2017 | Transformer 的开山之作 |
-| GPT-1（*Improving Language Understanding by Generative Pre-Training*） | 2018 | 生成式预训练 + 判别式微调，Decoder 迁移学习 |
-| BERT | 2018 | 双向编码器，预训练+微调范式 |
-| GPT-2 | 2019 | 纯 Decoder 语言模型，无监督多任务 |
-| GPT-3 | 2020 | 175B 参数，In-context Learning |
-| Scaling Laws for Neural Language Models | 2020 | GPT-3 的理论背景：loss 随 N/D/C 呈幂律下降，外推可计算 |
-| Chinchilla（Training Compute-Optimal LLMs） | 2022 | 修正 Kaplan：N 和 D 应按 1:20 同步扩，70B + 1.4T 打败 280B + 300B |
-| An Empirical Model of Large-Batch Training | 2018 | critical batch size 与 gradient noise scale 的源头：batch 多大才不浪费 compute，Kaplan §5.3 引用 |
-| More Is Different（Anderson, *Science*） | 1972 | 「涌现 / emergence」思想源头：还原论 ≠ 构成论，规模累积引发质变——scaling laws 量变之外的互补线 |
-| InstructGPT | 2022 | RLHF 落地，让模型遵循人类指令 |
-| PPO（Proximal Policy Optimization） | 2017 | RLHF 三段式里 RL 那一步的默认算法：clip 裁剪策略更新，稳又好实现 |
-| Deep RL from Human Preferences（Christiano） | 2017 | RLHF 思想源头：只用人类两两比较就能训出奖励模型，InstructGPT reward model 的前身 |
-| Fine-Tuning Language Models from Human Preferences（Ziegler） | 2019 | 把偏好学习迁移到四类自然语言任务，连接 Christiano 与文本 RLHF，并暴露 reward hacking |
-| Learning to Summarize from Human Feedback（Stiennon） | 2020 | 从机器人/Atari 偏好学习走到 LLM RLHF 的桥梁：文本比较 → 奖励模型 → PPO + KL |
-| FLAN / T0 | 2021 | 多任务 instruction tuning 的两条主线：用自然语言指令 / prompt template 提升 held-out task 的 zero-shot 泛化 |
-| General Language Assistant（Askell） | 2021 | HHH 的直接来源；用通用语言助手比较 preference modeling 与 imitation learning |
-| Ethical and Social Risks of Harm from LMs（Weidinger） | 2021 | 将语言模型风险整理成六大领域、21 类风险，给对齐评测建立检查表 |
-| DPO（Direct Preference Optimization） | 2023 | 把 RLHF 简化成一个偏好分类损失，无需奖励模型和 PPO，当下最流行对齐法之一 |
-| Constitutional AI（RLAIF） | 2022 | 用一套「宪法」原则让模型自我批判，并用 AI 反馈替代人类标注做 RL 对齐 |
-| GRPO（在 DeepSeekMath 内） | 2024 | PPO 变体，去掉 value model，用组内相对得分当基线；DeepSeek-R1 推理型 RL 核心 |
-| ZeRO（Rajbhandari et al.） | 2020 | 分布式训练显存切分：把优化器状态/梯度/参数沿 N 卡切成 1/N，训得起万亿参数；FSDP 的鼻祖 |
-| DeepSeek / 现代开源 LLM 论文清单 | 2023-2025 | MoE、MLA、代码/数学数据、推理型 RL、QLoRA、DPO |
-| [You Only Cache Once（YOCO）](papers/notes/yoco_2024.md) | 2024 | Self-Decoder 构建全局 KV，Cross-Decoder 各层复用。用[实验](phase3-training/yoco_numpy_demo.py)验证只算末行也能得到相同的下一词 logits。 |
-| [Scaling Looped Language Models（MiMiMo）](papers/notes/mimimo_looped_lm_2026.md) | 2026 | 已读摘要、§1–§3 与 §4.1（含图 3–6：整块 vs 逐层、预训练只共享专家、1/50 参数打平 Upcycling 及重复数据自正则化），下一步进 §4.2。 |
-| 检索增强 RAG 三件套（REALM / RAG / RETRO） | 2020-2021 | 知识不必全压进参数，可在预训练/生成时从外部知识库检索——RAG 系统的源头 |
-| Harness engineering（OpenAI） | 2026 | Agent 为先：人设计环境与反馈回路，Codex 产出代码与工程资产 |
-| Harness Engineering Is Cybernetics（George Zhang，X 原文） | 2026 | 将 Harness 置于控制论史：反馈回路在架构层闭合时的工程含义 |
-| CICL（Decision-Aware Memory Cards） | 2026 | 工具调用型 agent 需要的是行动时刻的决策相关证据，不是更长上下文 |
-| Agent Memory 综述（Second Half） | 2026 | 把 agent memory 收成三维地图（存储介质 / 认知机制 / 服务对象），记忆是长程 agent 自我演化的底座 |
+| Attention Is All You Need | 2017 | Transformer 开山之作，现代大模型架构总源头 |
+| GPT-1 / BERT / GPT-2 / GPT-3 | 2018–2020 | 预训练迁移、双向编码器、Decoder-only 语言模型与 In-context Learning 源头经典 |
+| Scaling Laws for Neural Language Models | 2020 | 揭示 loss 随 $N$/$D$/$C$ 呈幂律下降的规律 |
+| Chinchilla（Training Compute-Optimal LLMs） | 2022 | 修正 Kaplan：$N$ 和 $D$ 按约 1:20 同步扩展，重塑预训练算力配比 |
+| An Empirical Model of Large-Batch Training | 2018 | critical batch size 与 gradient noise scale 源头，数据并行扩 batch 的理论上限 |
+| FlashAttention | 2022 | IO-aware tiling + online softmax，不落地注意力矩阵，改写 GPU 训推性能格局 |
+| PagedAttention（vLLM） | 2023 | 虚拟内存分页管理 KV Cache，消除碎片与支持共享，现代推理服务鼻祖 |
+| MQA / GQA | 2019 / 2023 | 架构级 KV Cache 压缩鼻祖与现代开源大模型默认分组 KV 方案 |
+| [You Only Cache Once（YOCO）](papers/notes/yoco_2024.md) | 2024 | 跨层 KV 共享源头（已备中文教程与[NumPy 实验](phase3-training/yoco_numpy_demo.py)，按需速览） |
+| Performance Hints（Jeff Dean & Sanjay Ghemawat） | 2023/2025 | 先估算再 profile 的顶级性能工程方法论，直指访存局部性与批量摊薄 |
+| ZeRO（Rajbhandari et al.） | 2020 | 将优化器状态/梯度/参数沿 $N$ 卡切成 $1/N$，分布式训练显存切分与 FSDP 鼻祖 |
+| DeepSeekMoE / V2 / V3 | 2024 | 细粒度+共享专家、MLA 潜变量 KV 压缩、FP8 训练、DualPipe 与 MTP 训推系统标杆 |
+| InstructGPT / PPO / DPO | 2017–2023 | 核心后训练对齐三件套：策略比率裁剪、三段式 RLHF 落地与离线偏好解析简化 |
+| DeepSeekMath（GRPO） / DeepSeek-R1 | 2024–2025 | 无 Critic 组内相对优势（GRPO）与可验证规则奖励 RLVR 范式（R1 ✅ 已精读收官） |
+| Yue et al.（RLVR 推理边界） | 2025 | 大预算 `pass@k` 反方对照：检验 RLVR 究竟是学会新能力还是放大已有路径 |
+| QLoRA | 2023 | NF4 + 双重量化 + 分页优化器，改写单卡微调显存上限（已备逐句笔记，按需查阅） |
 
-> 详见 [papers/README.md](papers/README.md) 和 [papers/frontier-ai-2024-2025.md](papers/frontier-ai-2024-2025.md)（Harness 章节附 Anthropic *Emotion Concepts* 长文延伸阅读）
+> 详见 [papers/README.md](papers/README.md) 和 [papers/frontier-ai-2024-2025.md](papers/frontier-ai-2024-2025.md)
 
 ### 推荐外部资源
 

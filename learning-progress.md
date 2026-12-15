@@ -15,6 +15,14 @@
 
 ## 进展记录
 
+- 2026-12-15：**按 12-14 定下的「宁缺毋滥」论文筛选原则，对全仓论文学习计划做了一次大扫除（移出 34 篇，只留 25 篇硬核精选），正式终止 MiMiMo §4.2 逐句续读**。
+  - **移出学习计划（34 篇，本地 PDF 暂保留作冷归档）**：
+    1. **大厂大参数实证 / 增量改进报告（4 篇）**：小米 MiMiMo（§1–§4.1 核心结论已拿完，终止逐句续读）、Llama 3、Qwen2.5、DeepSeek-Coder。
+    2. **早期 RLHF 前传、指令微调与对齐伦理/风险案例（14 篇）**：Christiano、Ziegler、Stiennon、Wu Books、Constitutional AI、FLAN、T0、Askell、Gabriel、Kenton、Weidinger、Carlini、Xu、PALMS（`papers/alignment-reading-map.md` 已标为归档）。
+    3. **过时或偏离主线的 Attention / 视觉延伸（7 篇）**：Continuous Dynamical Position Encoding、Self-Attention & Conv、Linear Attention、Sparse Transformers、Long Range Arena、Efficient Transformers Survey、ViT。
+    4. **偏离训推系统主线的 Agent / RAG / Harness / 哲学延伸（9 篇）**：REALM、RAG、RETRO、Harness engineering、Harness Is Cybernetics、Anthropic Emotion Concepts、CICL、Agent Memory 综述、Anderson《More Is Different》。
+  - **保留主线清单（见 [`papers/README.md`](papers/README.md)）**：架构与 Scaling 底座（Transformer / GPT-1~3 / BERT / Kaplan / Chinchilla / Large-Batch）、推理与 KV 性能主线（FlashAttention / PagedAttention / MQA / GQA / YOCO 速览 / Performance Hints）、分布式并行（ZeRO）、DeepSeek 架构与核心后训练（DeepSeekMoE / V2 / V3 / DeepSeekMath / DeepSeek-R1 ✅ / InstructGPT / PPO / DPO / Yue RLVR / QLoRA 按需）。
+
 - 2026-12-14（续）：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)读完 §3 What to Repeat and What to Share 全节与 §4.1（第 4–7 页）及图 3–6。下次从第 7 页 §4.2 Under Heavier Training, the Loop Overtakes Depth Upcycling 开头接读，继续每次一两句，先看原文再讨论。**
   - **整块循环 vs 逐层重复**：同权重、同算力下，67B SFT 节点 Layer Loop 验证 loss 降幅仅 Model Loop 一半（`-0.027` vs `-0.053`），DeepSWE 落后 16.2 pt（`22.7%` vs `38.9%`）并提前停训；24B 12 层模型的 CPT 与 From-scratch 两组实验全部 6 个检查点均由 Model Loop 完胜，排除了“仅因破坏预训练层间接口”的解释。
   - **为何限定“在预训练模型中”只共享专家**：拆清两组从头训练对比——替代 Upcycling 的 18 层独立模型在重复数据上严重过拟合（`1.561` vs 12 层 Vanilla `1.456`）；而 Expert-tied vs Model Loop 在预训练热启动下因两遍独立控制通路从同一层对齐起步，Expert-tied 在 SFT 与 CPT 全程领先（图 3、图 4，DeepSWE 领先 6.8 pt），但在从头训练时各自随机初始化导致反被全共享 Model Loop 反超 `0.016`（表 E.3）。
@@ -41,6 +49,8 @@
   - **共享权重与计算深度**：第 2–23 层整块执行两遍，每个 token 从执行 47 层增加到 69 层。第二遍接收第一遍的输出，两遍对同一套路由专家的梯度会累加。Attention 和 Router 各有独立权重，两遍分别计算并缓存 KV。模型参数仅增加 0.74%，单 token 计算量仍会上升。
   - **过拟合与评测**：同等计算深度下，Depth Upcycling 允许两份专家各自更新。24.1B 模型持续预训练到重复数据读过 6.9 遍时，它的训练损失更低（0.680 对 0.772），重复数据来源的验证损失却更高（1.437 对 1.357）。另在 700B 微调中，MiMiMo 的验证损失从 40B 到 87B tokens 上升，DeepSWE 通过率却从 30.4% 升至 44.0%。选 checkpoint 要结合任务指标。
   - **DeepSWE 成本估算**：用「每 token 执行层数 × 平均生成 token 数」粗估单次尝试的生成计算量，MiMiMo 与 Vanilla 几乎相同（`69 × 83K` 对 `47 × 122K`）。再分别除以通过率 44% 和 23%，MiMiMo 每次成功所需的平均生成计算量约低 48%。该估算假设每层等成本，未计入预填充、访存、通信和工具调用，实际 GPU 成本仍需实测。
+
+- 2026-12-12：根据 12 月 7–10 日的精读记录整理订阅号文章[《什么是 DeepSeek-R1》](phase4-deepseek-reasoning/r1-wechat/README.md)（[本地排版页](phase4-deepseek-reasoning/r1-wechat/index.html) · [Word 稿](phase4-deepseek-reasoning/r1-wechat/DeepSeek-R1.docx)）。用编程测试和根式方程解释可验证奖励，结合论文原图说明 R1-Zero、R1 的训练过程，保留四份回答的 GRPO 手算、分阶段评测和蒸馏对照。[精读长稿](phase4-deepseek-reasoning/r1-wechat/deep-dive.md)另存 [PPO 代码实验](phase3-training/03_rlhf.py)、分批更新、显存调度等细节。
 
 - 2026-12-10（收官）：**点读 86 页版 [DeepSeek-R1_Incentivizing_Reasoning_Capability_2025.pdf](papers/deepseek/DeepSeek-R1_Incentivizing_Reasoning_Capability_2025.pdf) 附录 `G.1–G.2`（基座门槛与 PRM/MCTS 失败复盘）及 `B.4.4 / B.5`（训练成本账单与 Reward Hacking 实锤），DeepSeek-R1 精读专题闭环**。（1）**基座门槛与蒸馏分工（`G.1` + `F.1`）**：7B dense / 16B MoE 纯 RL 在 AIME 起不来（拉长只会复读），直到 32B / 230B / 671B 才显着涌现；准确落位实践选型——小模型/有限算力选大模型长 CoT 做 SFT 蒸馏，超大基座要突破老师天花板时才上大规模 RL。（2）**PRM 与 MCTS 失败共因（`G.2`）**：PRM 卡在步骤边界难定义、中间对错标不动、易被 reward hacking 且重训成本高；MCTS 卡在自然语言词空间指数爆炸（限扩易陷局部最优）与细粒度 Value Model 训不准——与 GRPO 砍掉 Critic 同源，R1 靠“强基座 + 不可作弊的终局规则尺 + 把搜索内化进 `<think>` 文本”胜出。（3）**后训练账单与 400 步实锤（`B.4.4` Table 7 & `B.5` Fig. 6）**：512 张 H800（按 `$2/GPU·h`）下，R1-Zero 198h（101K GPU·h / `$202K`）、SFT 造数据 5K（`$10K`）、正式 R1 80h（41K / `$82K`），合计 147K GPU·h / `$294K`（先在 A100 用 30B 探路再放大）；Fig. 6 证实 Helpful RM 超过约 400 步后 RM 分数续涨而 Codeforces Pass@1 下滑。**下次可选起点**：按 [rl-reasoning-tutorial.md](phase4-deepseek-reasoning/rl-reasoning-tutorial.md) 推进 GRPO 周边算法家族 / Yue `pass@k` 实验，或切入 [rl-infra-roadmap.md](phase4-deepseek-reasoning/rl-infra-roadmap.md) S1–S6。
 

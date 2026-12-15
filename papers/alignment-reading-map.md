@@ -1,4 +1,6 @@
-# InstructGPT Related Work 精选阅读地图
+# InstructGPT Related Work 精选阅读地图（已归档）
+
+> ⚠️ **已移出学习计划（2026-12-15）**：按照「宁缺毋滥、聚焦源头级工作与训推系统/核心后训练主线」的筛选标准，本页的早期 RLHF 前传（Christiano / Ziegler / Stiennon / Wu）、指令微调（FLAN / T0）及对齐伦理/风险案例（Askell / Gabriel / Kenton / Weidinger / Carlini / Xu / PALMS）已全部移出学习计划，仅保留本文档与对应 PDF 作历史冷归档。核心后训练主线只保留 **InstructGPT、PPO、DPO、DeepSeekMath (GRPO)、DeepSeek-R1、Yue RLVR**，见 [`papers/README.md`](README.md)。
 
 > 来源：InstructGPT Related Work 中的 RLHF、跨任务指令泛化、对齐目标、语言模型风险与行为修改引用链。
 > 原则：**按当前问题定点读，不把所有引用变成全文债**。状态均为「资料已就位、尚未精读」，读完后再在 `learning-progress.md` 记录领悟。

@@ -67,11 +67,11 @@ pip install -r requirements.txt
 |------|------|------|
 | **Day 1-2** | 第 1 课 LoRA：精读主课 → 填 self_write → 跑「0.1% 参数微调有效」+ 试 rank=1/4/8/16 | 手写的 `LoRALinear`，能解释 α/r 缩放与 merge 为何无推理开销 |
 | **Day 3-4** | 第 2 课 量化：精读主课 → 填 self_write → 看 INT8/INT4/INT2 误差与压缩比 | 手写的对称/非对称/逐通道量化，能解释 zero_point 何时有用 |
-| **Day 5** | 第 3 课 RLHF：Part 1–4 读主课 + 用 90 分钟定点串读 Christiano → Ziegler → Stiennon → InstructGPT | 一张「轨迹偏好→文本偏好→摘要 RLHF→广泛指令」演进图 |
-| **Day 6** | Part 5 跑通 `dpo_loss` → 填 self_write TODO-1 → 读 DPO §3–4；再用 45 分钟读 FLAN + T0，回答 instruction tuning 与 RLHF 的边界 | DPO loss 推导 + 一段不超过 100 字的边界说明 |
+| **Day 5** | 第 3 课 RLHF：Part 1–4 读主课 + 定点读 InstructGPT Figure 2 / §3（PPO 按需回查 §3 式 7） | 一张「SFT → RM → PPO + KL」数据流图 |
+| **Day 6** | Part 5 跑通 `dpo_loss` → 填 self_write TODO-1 → 定点读 DPO §3–4 | DPO loss 推导 + 理解为何能绕开显式 RM 与 PPO |
 | **Day 7** | 第 4 课 推理：跑主课看采样策略差异 + KV Cache 加速 + 投机解码思想 | 能解释 greedy/temp/top-k/top-p 区别、KV Cache 为何 decode 不需 causal mask |
 | **Day 8** | 第 5 课 分布式：读 ZeRO 论文（概念+看图）+ 画 DP/TP/PP + ZeRO-1/2/3 切分图 | 一张「优化器状态/梯度/参数沿 N 卡切 1/N」的图 |
-| **Day 9** | 缓冲 / 复盘：补没填完的 TODO、更新 learning-progress；有余力再开始 Askell / Weidinger 对齐与风险选读 | phase3 收尾；风险阅读不构成关闭阻塞项 |
+| **Day 9** | 缓冲 / 复盘：补没填完的 TODO、更新 learning-progress | phase3 收尾 |
 
 ### 每课的「关闭」标准
 
@@ -109,31 +109,15 @@ pip install -r requirements.txt
 - DPO：不需要奖励模型的更简洁方法
 - **与 LLM 的关系**：ChatGPT = GPT + SFT + RLHF
 
-**配套论文（仓库已有 PDF）：**
+**配套论文（精简核心，只读源头）：**
 
 | 论文 | 文件 | 本课对应 | 建议读法 |
 |------|------|---------|---------|
-| Christiano et al. (2017) | [`papers/efficient-training/Deep_RL_from_Human_Preferences_2017.pdf`](../papers/efficient-training/Deep_RL_from_Human_Preferences_2017.pdf) | Part 3（偏好 → RM）思想源头 | Figure 1 + §2.2.3，定点读 10 分钟 |
-| Ziegler et al. (2019) | [`papers/efficient-training/Fine_Tuning_Language_Models_from_Human_Preferences_2019.pdf`](../papers/efficient-training/Fine_Tuning_Language_Models_from_Human_Preferences_2019.pdf) | 从轨迹偏好迁移到自然语言任务 | Figure 1 + §2 + §4.3–4.4，定点读 20 分钟 |
-| Stiennon et al. (2020) | [`papers/efficient-training/Learning_to_Summarize_from_Human_Feedback_2020.pdf`](../papers/efficient-training/Learning_to_Summarize_from_Human_Feedback_2020.pdf) | Part 3–4（文本 RM → PPO + KL）直接前身 | §3.1 + Figure 2 + §3.4 + §4.3 Figure 5，精读 25 分钟 |
+| PPO (2017) | [`papers/efficient-training/PPO_Proximal_Policy_Optimization_Algorithms_2017.pdf`](../papers/efficient-training/PPO_Proximal_Policy_Optimization_Algorithms_2017.pdf) | Part 4（策略更新裁剪） | 按需回查 §3 式 (7)，不全文通读 |
 | InstructGPT (2022) | [`papers/core-transformers/InstructGPT_Training_LMs_to_Follow_Instructions_2022.pdf`](../papers/core-transformers/InstructGPT_Training_LMs_to_Follow_Instructions_2022.pdf) | Part 2–4（SFT → RM → PPO） | Section 3 + Figure 2，定点读 20 分钟 |
 | DPO (2023) | [`papers/efficient-training/Direct_Preference_Optimization_2023.pdf`](../papers/efficient-training/Direct_Preference_Optimization_2023.pdf) | Part 5 + self_write | Section 3–4（推导 + loss 公式） |
 
-**InstructGPT 的 RLHF 引用链怎么读（总计约 90 分钟）：**
-
-1. **Christiano 2017（10 分钟，源头）**：只看 Figure 1 + §2.2.3。回答：为什么人类只选 A/B，就能学出标量奖励？把偏好概率 `P(A≻B)=σ(r_A-r_B)` 对到主课 Part 3。
-2. **Ziegler 2019（20 分钟，语言迁移）**：看 Figure 1 + §2，再读 §4.3–4.4 的模糊任务与 bug。回答：偏好学习怎样首次系统接到 LM？策略为什么会放大标注捷径和实现错误？
-3. **Stiennon 2020（25 分钟，高质量桥梁）**：看 §3.1 / Figure 2 的三段式、§3.4 的 RM loss 与 `R=r-β·log(π_RL/π_SFT)`，最后看 §4.3 Figure 5 的 reward over-optimization。回答：KL 为什么不是装饰？
-4. **InstructGPT 2022（20 分钟，扩展）**：回看 Figure 2 + §3。回答：相比单任务摘要，它怎样扩展为 broad class of written instructions？SFT、比较数据、PPO 各吃什么数据？
-5. **画图复盘（15 分钟）**：每篇只写「新增加的一步 / 新暴露的风险」。PPO 论文只按需回查 §3 式 (7)，不另开全文阅读线。
-
-> **不读范围**：Christiano 的 Atari / MuJoCo 实验细节、Ziegler / Stiennon 的数据集细节和附录都先跳过。目标是补齐方法演进，不是新增全文债。
-
-**DPO 之后再处理 related work 的另外两条线：**
-
-1. **Instruction tuning 对照（45 分钟）**：FLAN 25 分钟 + T0 主文 20 分钟，回答「多任务监督微调已经会遵循指令，RLHF 额外优化什么？」
-2. **对齐目标与风险（约 70 分钟，选读）**：Askell → Gabriel → Kenton → Weidinger；Carlini / Xu / PALMS 是隐私、干预副作用与 values-targeted 微调案例。
-3. **完整页码、PDF 与暂缓引用清单**：见 [`papers/alignment-reading-map.md`](../papers/alignment-reading-map.md)。这些风险材料不阻塞本课关闭，避免再次囤读。
+> 注：早期 RLHF 前传（Christiano / Ziegler / Stiennon）、指令微调（FLAN / T0）与对齐伦理/风险案例已按「宁缺毋滥」原则移出学习计划，不再占用精力。
 
 **DPO 推荐学习顺序（代码先行，论文对照）：**
 
@@ -161,7 +145,7 @@ pip install -r requirements.txt
 - 三种并行：数据并行（DP）、张量并行（TP）、流水并行（PP）各切什么、各自的通信代价
 - **ZeRO（Zero Redundancy Optimizer）**：数据并行下每张卡都冗余存一份优化器状态/梯度/参数，ZeRO-1/2/3 依次把这三部分沿 N 张卡切成 1/N
 - FSDP（PyTorch 原生的 ZeRO 等价实现）
-- **配套论文**: [ZeRO (Rajbhandari et al., 2020)](../papers/distributed-training/ZeRO_Memory_Optimizations_Toward_Training_Trillion_Parameter_Models_2020.pdf)，见 [papers/README.md 第 12 节](../papers/README.md)
+- **配套论文**: [ZeRO (Rajbhandari et al., 2020)](../papers/distributed-training/ZeRO_Memory_Optimizations_Toward_Training_Trillion_Parameter_Models_2020.pdf)，见 [papers/README.md 第 8 节](../papers/README.md)
 - **与 LLM 的关系**：万亿参数模型、7B/70B 全参训练为什么必须多卡，靠的就是这些切分策略
 - **读法提示**：ZeRO 是系统/分布式工程，不适合像 Attention 那样从零手搓，定位成「概念精读 + 看图」即可
 

@@ -26,6 +26,8 @@
 | [学习节奏](#rhythm) | 和前面阶段一致的「读论文 -> 跑代码/实验 -> 复盘」节奏 |
 | [本地推理实验室](#local-lab) | 本阶段最重要的实战训练路线 |
 | [Benchmark 题库](benchmark_questions.md) | 数学、代码、逻辑、长上下文、服务压测题目 |
+| [什么是 DeepSeek-R1](r1-wechat/README.md) | 用编程和数学例子介绍推理模型、R1-Zero、正式版 R1 和蒸馏模型，结合论文原图解释训练过程。附[订阅号排版页](r1-wechat/index.html)与 [Word 稿](r1-wechat/DeepSeek-R1.docx) |
+| [DeepSeek-R1 论文精读——模型如何从答案对错中学会推理](r1-wechat/deep-dive.md) | 从根式方程和手写 PPO 实验切入，推导 GRPO 的训练信号，对照论文分析训练系统、数据来源、评测和失败实验。 |
 | [推理后训练实战课](rl-reasoning-tutorial.md) · [四篇论文对读](rl-reasoning-reading-guide.md) | R1 管线、GRPO 及周边 RLVR 家族（RLOO / REINFORCE++ / Dr. GRPO / DAPO / CISPO / GSPO / VAPO）、RLVR `pass@k` 与 DPO |
 | [RL 训推系统延伸路线](rl-infra-roadmap.md) | 6 篇 RL 系统专题（Rollout 长尾、训推不一致、MoE 路由翻转、权重同步、Go Verifier 沙箱、长 CoT 在线服务）与健康度仪表盘 |
 | [视频与课程材料](video_courses.md) | DeepLearning.AI、Stanford CS336、Hugging Face、中文 DeepSeek/R1 视频 |
@@ -150,7 +152,7 @@
 
 **要做**
 
-- 读 [papers/frontier-ai-2024-2025.md](../papers/frontier-ai-2024-2025.md) 的 DeepSeek 1-6 项。
+- 读 [papers/frontier-ai-2024-2025.md](../papers/frontier-ai-2024-2025.md) 的 DeepSeek 1-5 项。
 - 画一条时间线：`MoE -> V2(MLA) -> V3(MTP/FP8) -> Math(GRPO) -> R1(RL reasoning) -> V4(1M context/DSA)`。
 - 复盘：DeepSeek 的关键词不是单个模型，而是「稀疏架构 + KV 压缩 + 推理型后训练 + 开源蒸馏」。
 
@@ -224,7 +226,6 @@
 
 - [FlashAttention](https://arxiv.org/abs/2205.14135)
 - [DeepSeek-V4 Preview 官方发布](https://api-docs.deepseek.com/news/news260424)
-- 可选回顾：[Sparse Transformer](../papers/efficient-transformers/Generating_Long_Sequences_with_Sparse_Transformers_2019.pdf)
 
 **动手任务**
 
