@@ -6,7 +6,7 @@
 
 已完成底座：第一阶段前三课、第二阶段全部 6 课（含从零 GPT 与 Scaling Law）、**第三阶段第 1 课 LoRA（一刷 + 2026-09 二刷 6/6 TODO 关课）+ 第 2 课量化（一刷 6/6 TODO + 2026-09 二刷 Part 1–4 & TODO-1~4）+ 第 3 课 RLHF（Part 1–5 精读 + `dpo_loss` TODO）+ 第 4 课推理优化（Part 1–2 KV Cache 精读 + 真实 4060 GPU 附加实验 [`04_gpu_experiments.py`](phase3-training/04_gpu_experiments.py)）**。
 
-2026-12-15 按「宁缺毋滥、聚焦源头级工作与训推系统/核心后训练主线」原则精简论文学习计划：移出 34 篇增量改进、大厂实证报告、历史过渡及偏离主线论文；[小米 MiMiMo 论文](papers/notes/mimimo_looped_lm_2026.md)已在读完 §1–§4.1（整块循环 + 共享路由专家 + 重复数据自正则化）后**终止逐句续读**，不再继续 §4.2。精选清单见 [papers/README.md](papers/README.md)。
+2026-12-15 按「宁缺毋滥、聚焦源头级工作与训推系统/核心后训练主线」原则精简论文学习计划：移出 34 篇增量改进、大厂实证报告、历史过渡及偏离主线论文；[小米 MiMiMo 论文](papers/notes/mimimo_looped_lm_2026.md)在精读完 §1–§4.1（整块循环 + 共享路由专家 + 重复数据自正则化）后改为粗读速览 §4.2–§7，全篇正文收官。精选清单见 [papers/README.md](papers/README.md)。
 
 跨层 KV 共享的背景资料已备好，可按需查阅 [YOCO 原文](papers/kv-cache/You_Only_Cache_Once_YOCO_2024.pdf)、[中文教程](papers/notes/yoco_2024.md)和 [NumPy 实验](phase3-training/yoco_numpy_demo.py)。
 
