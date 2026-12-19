@@ -53,10 +53,10 @@
 - **一句话**: 用 tiling + online softmax 在 SRAM 内完成精确注意力计算，不向 HBM 落地 $O(N^2)$ 注意力矩阵，彻底改写 GPU 训推性能格局。
 
 ### 5. Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM, Kwon et al., 2023)
-- **状态**: 待精读（最高优先级）
+- **状态**: 已读完，已整理[公众号文章](../phase3-training/paged-attention-wechat/README.md)和[图文排版预览](../phase3-training/paged-attention-wechat/index.html)
 - **文件**: [PagedAttention_vLLM_Efficient_Memory_Management_2023.pdf](kv-cache/PagedAttention_vLLM_Efficient_Memory_Management_2023.pdf)
 - **来源**: [arxiv.org/abs/2309.06180](https://arxiv.org/abs/2309.06180)
-- **一句话**: 借鉴操作系统虚拟内存分页思想分块管理 KV Cache，消除显存碎片并支持前缀共享，奠定现代 LLM Serving Runtime 范式。
+- **一句话**: 借鉴操作系统的分页机制，按需分配固定大小的 KV 块。不同序列可以共享相同前缀的缓存，每条序列的最后一块仍可能有空位。
 
 ### 6. KV Cache 架构压缩：MQA (2019) · GQA (2023) · YOCO (2024)
 - **Fast Transformer Decoding: One Write-Head is All You Need** (MQA, Shazeer, 2019)

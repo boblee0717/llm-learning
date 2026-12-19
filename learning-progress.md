@@ -15,6 +15,10 @@
 
 ## 进展记录
 
+- 2026-12-19：读完 [PagedAttention 论文](papers/kv-cache/PagedAttention_vLLM_Efficient_Memory_Management_2023.pdf)，开始边写[公众号草稿](phase3-training/paged-attention-wechat/README.md)边复习。**暂时空着的 KV Cache，后续可能还会用上。** 图 2 中 Orca（Oracle）预知最终输出长度，仍有 25.2% 的 KV Cache 空间提前预留。实际存放 token 状态的空间占 38.2%，vLLM 为 96.3%。
+  - **分页管理与 CUDA 内核**。原文图 6 的块表把逻辑块映射到物理块。§5.1 将查表读块与注意力计算融合，省去每步重新拼接整段 KV 的拷贝。对照公式（3）和（4），分块读取后所有有效位置仍共用一个 softmax 分母。
+  - 参考原论文图 3 绘制[连续分配示意图](phase3-training/paged-attention-wechat/fig-03-cn.png)，区分预留空间、内部碎片和外部碎片。结合 7 张论文原图整理了[微信排版预览](phase3-training/paged-attention-wechat/index.html)和 [Word 稿](phase3-training/paged-attention-wechat/PagedAttention.docx)，补充按迭代调度和写时复制，区分平均批处理规模与相近归一化延迟下的吞吐量。
+
 - 2026-12-15（续）：**[小米 MiMiMo 论文](papers/frontier-llms/Scaling_Looped_Language_Models_MiMiMo_2026.pdf)改用粗读节奏过完剩余正文 §4.2–§7（第 7–10 页，含图 7–9），全篇正文收官**。
   - **§4.2 拆解「深度」与「共享」（图 7–8）**：在 24B 12 层重度重复压测（约 7 遍，162B tokens）中，持续预训练的 Upcycling 两份专家权重相对距离从 SFT 的 `5.2%` 拉大到 `79%`，3 轮后验证 loss 崩盘反超 12 层 Vanilla（`+0.020` vs Loop `-0.060`）；从头训练的无共享 18 层模型验证 loss 恶化 `+0.106`（三种 Loop 均低于 Vanilla `-0.020` 至 `-0.053`）。坐实起正则化作用的是**权重共享**而非深度本身。
   - **§5 Token 效率（图 9）**：三大 Agent 基准通过率高 `8.5–21.0 pt`，每 rollout 少生成 `11%–36%` token；代码类基准请求轮次少约 `1/3`（单次请求输出长度相近，省在少绕弯试错）；在**双方都做对的同一批题**上仍少吐 `14%–38%` token，排除了失败超时拉高 Vanilla 均值的统计干扰。

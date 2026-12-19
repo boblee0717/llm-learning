@@ -6,6 +6,8 @@
 
 已完成底座：第一阶段前三课、第二阶段全部 6 课（含从零 GPT 与 Scaling Law）、**第三阶段第 1 课 LoRA（一刷 + 2026-09 二刷 6/6 TODO 关课）+ 第 2 课量化（一刷 6/6 TODO + 2026-09 二刷 Part 1–4 & TODO-1~4）+ 第 3 课 RLHF（Part 1–5 精读 + `dpo_loss` TODO）+ 第 4 课推理优化（Part 1–2 KV Cache 精读 + 真实 4060 GPU 附加实验 [`04_gpu_experiments.py`](phase3-training/04_gpu_experiments.py)）**。
 
+2026-12-19 读完 [PagedAttention 论文](papers/kv-cache/PagedAttention_vLLM_Efficient_Memory_Management_2023.pdf)，整理公众号稿件[《现代大模型推理引擎的底座：拆解 vLLM 与 PagedAttention》](phase3-training/paged-attention-wechat/README.md)。结合 7 张论文原图和[连续分配示意图](phase3-training/paged-attention-wechat/fig-03-cn.png)复习显存碎片、分页管理、写时复制和推理吞吐量。另有[微信排版预览](phase3-training/paged-attention-wechat/index.html)和 [Word 版](phase3-training/paged-attention-wechat/PagedAttention.docx)。
+
 2026-12-15 按「宁缺毋滥、聚焦源头级工作与训推系统/核心后训练主线」原则精简论文学习计划：移出 34 篇增量改进、大厂实证报告、历史过渡及偏离主线论文；[小米 MiMiMo 论文](papers/notes/mimimo_looped_lm_2026.md)在精读完 §1–§4.1（整块循环 + 共享路由专家 + 重复数据自正则化）后改为粗读速览 §4.2–§7，全篇正文收官。精选清单见 [papers/README.md](papers/README.md)。
 
 跨层 KV 共享的背景资料已备好，可按需查阅 [YOCO 原文](papers/kv-cache/You_Only_Cache_Once_YOCO_2024.pdf)、[中文教程](papers/notes/yoco_2024.md)和 [NumPy 实验](phase3-training/yoco_numpy_demo.py)。
@@ -204,7 +206,7 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 | 第 1 课 | `01_lora.py` | LoRA 低秩微调（二刷已关课：self_write 6/6 重填） |
 | 第 2 课 | `02_quantization.py` | 模型量化（二刷进行中：Part 1–4 已读，self_write 4/6 重填） |
 | 第 3 课 | `03_rlhf.py` | RLHF / DPO 人类偏好对齐 |
-| 第 4 课 | `04_inference_optimization.py` | KV Cache、采样策略、投机解码（🚧 Part 1–2 已精读） |
+| 第 4 课 | `04_inference_optimization.py` | KV Cache、采样策略、投机解码（🚧 Part 1–2 已精读，PagedAttention 论文已读完） |
 | 第 5 课（待补） | 分布式训练专题 | DP/TP/PP、ZeRO、FSDP |
 
 > 详见 [phase3-training/README.md](phase3-training/README.md)
@@ -255,7 +257,7 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 | Chinchilla（Training Compute-Optimal LLMs） | 2022 | 修正 Kaplan：$N$ 和 $D$ 按约 1:20 同步扩展，重塑预训练算力配比 |
 | An Empirical Model of Large-Batch Training | 2018 | critical batch size 与 gradient noise scale 源头，数据并行扩 batch 的理论上限 |
 | FlashAttention | 2022 | IO-aware tiling + online softmax，不落地注意力矩阵，改写 GPU 训推性能格局 |
-| PagedAttention（vLLM） | 2023 | 虚拟内存分页管理 KV Cache，消除碎片与支持共享，现代推理服务鼻祖 |
+| [PagedAttention（vLLM）](phase3-training/paged-attention-wechat/README.md) | 2023 | 按需分块管理 KV Cache，减少预留和碎片，支持共享前缀（已读完，已整理公众号稿件） |
 | MQA / GQA | 2019 / 2023 | 架构级 KV Cache 压缩鼻祖与现代开源大模型默认分组 KV 方案 |
 | [You Only Cache Once（YOCO）](papers/notes/yoco_2024.md) | 2024 | 跨层 KV 共享源头（已备中文教程与[NumPy 实验](phase3-training/yoco_numpy_demo.py)，按需速览） |
 | Performance Hints（Jeff Dean & Sanjay Ghemawat） | 2023/2025 | 先估算再 profile 的顶级性能工程方法论，直指访存局部性与批量摊薄 |
