@@ -15,6 +15,11 @@
 
 ## 进展记录
 
+- 2026-12-20：**开读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf)（`arXiv:2405.04434v5`），逐句精读完第 1 页标题与 Abstract 全文（第 1–8 句，配读 Figure 1）。下次从第 4 页 §1 Introduction 第 1 段第 1 句接读（选定一句不落精读）。**
+  - **236B/21B 与 KV Cache 解耦**：MoE 只稀疏化 FFN（每 token 计算量大致跟 21B 走，权重显存仍按 236B 准备）；KV Cache 归属 Attention，不会因激活参数变小而缩小，128K 上下文下需靠 MLA 压缩。
+  - **Latent 潜向量与推理权衡**：`latent vector` 是训练投影学出的紧凑中间表示。显存带宽成为瓶颈时压缩 KV 划算，且推理时 MLA 利用矩阵乘法结合律将升维矩阵吸收进 `W^Q`/`W^O`，跳过显式还原完整 K/V。
+  - **三个待核实账本（相对 DeepSeek 67B）**：每 T token 训练成本省 `42.5%`、KV 少 `93.3%`（约 1/15）、最大生成吞吐升至 `5.76×`。吞吐未达 15× 是因 KV 只是瓶颈的一部分（权重读取、算力与 MoE 通信仍在）；后续到正文核实 67B baseline 配置、测速条件及总预训练 token 账单（V2 为 `8.1T` tokens）。
+
 - 2026-12-19：读完 [PagedAttention 论文](papers/kv-cache/PagedAttention_vLLM_Efficient_Memory_Management_2023.pdf)，开始边写[公众号草稿](phase3-training/paged-attention-wechat/README.md)边复习。**暂时空着的 KV Cache，后续可能还会用上。** 图 2 中 Orca（Oracle）预知最终输出长度，仍有 25.2% 的 KV Cache 空间提前预留。实际存放 token 状态的空间占 38.2%，vLLM 为 96.3%。
   - **分页管理与 CUDA 内核**。原文图 6 的块表把逻辑块映射到物理块。§5.1 将查表读块与注意力计算融合，省去每步重新拼接整段 KV 的拷贝。对照公式（3）和（4），分块读取后所有有效位置仍共用一个 softmax 分母。
   - 参考原论文图 3 绘制[连续分配示意图](phase3-training/paged-attention-wechat/fig-03-cn.png)，区分预留空间、内部碎片和外部碎片。结合 7 张论文原图整理了[微信排版预览](phase3-training/paged-attention-wechat/index.html)和 [Word 稿](phase3-training/paged-attention-wechat/PagedAttention.docx)，补充按迭代调度和写时复制，区分平均批处理规模与相近归一化延迟下的吞吐量。

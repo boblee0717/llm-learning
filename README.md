@@ -262,7 +262,7 @@ python3 phase1-foundations/reset_exercises_03.py   # 重置第 3 课
 | [You Only Cache Once（YOCO）](papers/notes/yoco_2024.md) | 2024 | 跨层 KV 共享源头（已备中文教程与[NumPy 实验](phase3-training/yoco_numpy_demo.py)，按需速览） |
 | Performance Hints（Jeff Dean & Sanjay Ghemawat） | 2023/2025 | 先估算再 profile 的顶级性能工程方法论，直指访存局部性与批量摊薄 |
 | ZeRO（Rajbhandari et al.） | 2020 | 将优化器状态/梯度/参数沿 $N$ 卡切成 $1/N$，分布式训练显存切分与 FSDP 鼻祖 |
-| DeepSeekMoE / V2 / V3 | 2024 | 细粒度+共享专家、MLA 潜变量 KV 压缩、FP8 训练、DualPipe 与 MTP 训推系统标杆 |
+| DeepSeekMoE / V2 / V3 | 2024 | 细粒度+共享专家、MLA 潜变量 KV 压缩、FP8 训练、DualPipe 与 MTP 训推系统标杆（🚧 V2 精读中：已读完 Abstract） |
 | InstructGPT / PPO / DPO | 2017–2023 | 核心后训练对齐三件套：策略比率裁剪、三段式 RLHF 落地与离线偏好解析简化 |
 | DeepSeekMath（GRPO） / DeepSeek-R1 | 2024–2025 | 无 Critic 组内相对优势（GRPO）与可验证规则奖励 RLVR 范式（R1 ✅ 已精读收官） |
 | Yue et al.（RLVR 推理边界） | 2025 | 大预算 `pass@k` 反方对照：检验 RLVR 究竟是学会新能力还是放大已有路径 |
