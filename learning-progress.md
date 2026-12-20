@@ -15,6 +15,10 @@
 
 ## 进展记录
 
+- 2026-12-20（续）：**续读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf)，拆完 Figure 1（核对正文 §3.1.2 / §3.2.3 真实账本）并逐句精读完第 4 页 §1 Introduction 第 1–2 段全文。下次从第 4 页 §1 Introduction 第 3 段第 1 句接读（第 5 页配读 Figure 2）。**
+  - **Figure 1 核账纠偏**：（a）左图横轴是激活参数 `21B`，隐藏了 `236B` 总参的权重显存，且仅画了 MMLU、纵轴从 `53%` 截断、未标训练语料量；（b）右图对标 67B 的三项硬账单——训练成本 `300.6K → 172.8K` GPU 小时/T（激活参少 `3.19×`，因 MoE 通信/路由/Attention 损耗仅降 `1.74× / -42.5%`）；KV Cache 按 §3.1.2（60 层、`d_c=512`、`d_h^R=64`）纯 BF16 是 `67.5 KB/token`，叠加 §3.2.3 **平均 6-bit KV 量化**才压到 `25.3 KB/token`（即 **93.3%** 不是纯 MLA 单项贡献）；最大生成吞吐 `5.76×` 是在单机 8×H800、**FP8 权重 + 6-bit KV** 下按 67B 线上长度分布压测所得（`>50K tokens/s`）。
+  - **§1 第 2 段核心脉络**：Transformer 骨架内「一层动一刀」——Attention 换 **MLA**（低秩 KV **联合**压缩，不硬砍头数，避开 MQA/GQA 的性能折损；记下待核实问号：`Empirically` 优于 MHA 是否严格等参/等算力）；FFN 换 **DeepSeekMoE**（细粒度专家拆分提升组合自由度 + 共享专家隔离兜底通用知识），同时因细粒度多卡发散被迫在 §2.2 补设备受限路由、辅助均衡损失与 token 丢弃控制通信和负载。
+
 - 2026-12-20：**开读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf)（`arXiv:2405.04434v5`），逐句精读完第 1 页标题与 Abstract 全文（第 1–8 句，配读 Figure 1）。下次从第 4 页 §1 Introduction 第 1 段第 1 句接读（选定一句不落精读）。**
   - **236B/21B 与 KV Cache 解耦**：MoE 只稀疏化 FFN（每 token 计算量大致跟 21B 走，权重显存仍按 236B 准备）；KV Cache 归属 Attention，不会因激活参数变小而缩小，128K 上下文下需靠 MLA 压缩。
   - **Latent 潜向量与推理权衡**：`latent vector` 是训练投影学出的紧凑中间表示。显存带宽成为瓶颈时压缩 KV 划算，且推理时 MLA 利用矩阵乘法结合律将升维矩阵吸收进 `W^Q`/`W^O`，跳过显式还原完整 K/V。
