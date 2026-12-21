@@ -15,6 +15,11 @@
 
 ## 进展记录
 
+- 2026-12-21：**完成 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 4–5 页 §1 Introduction 收官（第 3–6 段全文 + Figure 2 架构全景图）。下次从第 6 页 §2 Architecture → §2.1 MLA（§2.1.1 Standard MHA）接读（届时同步查对附录 D.1 / D.2 消融）。**
+  - **归因纪律与数据背景**：`8.1T` 多源语料相对 67B 数据量更大（尤其中文）且质量更高，再次印证 Figure 1(a) 提分不能全记到架构头上；记下后续翻查第 6 页提及的 **Appendix D.1 / D.2** 核实 MHA/GQA/MQA/MLA 受控对比。
+  - **GRPO 演进线打通**：`DeepSeekMath → V2 Chat (RL) → R1`。早在 V2（2024 年中），DeepSeek 已用 GRPO 替代 PPO 做通用对话偏好对齐（省 Critic 显存），后来 R1 才将它配合规则验证器推向长思维链推理 RL；另拆清 `AlpacaEval 2.0` 的 `length-controlled win rate` 旨在抵消 LLM 裁判的 verbosity bias。
+  - **Figure 2 关键视觉结构**：MLA 推理期**唯一缓存**的斜线节点只有两样——联合潜向量 `c_t^{KV}` 与**单份共享**的解耦位置键 `k_t^R`（直接源自 `h_t`，不绕 `c_t^{KV}`）；`c_t^Q` 也做压缩但不缓存，`q_{t,i}^R` 为多头且源自 `c_t^Q`，`v_{t,i}^C` 无 RoPE 支路。DeepSeekMoE 中共享专家无门控直通相加，路由专家按 Top-`K_r` 乘门控分数汇总。
+
 - 2026-12-20（续）：**续读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf)，拆完 Figure 1（核对正文 §3.1.2 / §3.2.3 真实账本）并逐句精读完第 4 页 §1 Introduction 第 1–2 段全文。下次从第 4 页 §1 Introduction 第 3 段第 1 句接读（第 5 页配读 Figure 2）。**
   - **Figure 1 核账纠偏**：（a）左图横轴是激活参数 `21B`，隐藏了 `236B` 总参的权重显存，且仅画了 MMLU、纵轴从 `53%` 截断、未标训练语料量；（b）右图对标 67B 的三项硬账单——训练成本 `300.6K → 172.8K` GPU 小时/T（激活参少 `3.19×`，因 MoE 通信/路由/Attention 损耗仅降 `1.74× / -42.5%`）；KV Cache 按 §3.1.2（60 层、`d_c=512`、`d_h^R=64`）纯 BF16 是 `67.5 KB/token`，叠加 §3.2.3 **平均 6-bit KV 量化**才压到 `25.3 KB/token`（即 **93.3%** 不是纯 MLA 单项贡献）；最大生成吞吐 `5.76×` 是在单机 8×H800、**FP8 权重 + 6-bit KV** 下按 67B 线上长度分布压测所得（`>50K tokens/s`）。
   - **§1 第 2 段核心脉络**：Transformer 骨架内「一层动一刀」——Attention 换 **MLA**（低秩 KV **联合**压缩，不硬砍头数，避开 MQA/GQA 的性能折损；记下待核实问号：`Empirically` 优于 MHA 是否严格等参/等算力）；FFN 换 **DeepSeekMoE**（细粒度专家拆分提升组合自由度 + 共享专家隔离兜底通用知识），同时因细粒度多卡发散被迫在 §2.2 补设备受限路由、辅助均衡损失与 token 丢弃控制通信和负载。
