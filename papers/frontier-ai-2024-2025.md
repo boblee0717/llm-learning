@@ -81,3 +81,17 @@
 1. **训推架构线**：DeepSeekMoE（动机）→ DeepSeek-V2（MLA 精读）→ DeepSeek-V3（FP8 / DualPipe / MTP 精读）。
 2. **后训练线**：DeepSeekMath（GRPO §4.1）+ DeepSeek-R1（已完成）+ DPO（§3–4）。
 3. **按需查用**：QLoRA（查 NF4 / 分页优化器机制）。
+
+## 公众号选题规划：DeepSeek 三连看（MoE → V2 → V3）
+
+> 计划把 **DeepSeekMoE + DeepSeek-V2 + DeepSeek-V3** 三篇合在一起，按「遇到什么工程痛点 → 先打什么补丁 → 下一代怎么根治」的三幕演化史，产出一篇硬核公众号长文（与已开的 KV 巧思系列构成双主线）。
+
+### 三幕主线结构
+1. **第一幕 · DeepSeekMoE（架构起手）**：传统粗粒度 MoE（如 GShard）专家知识冗余、专业化不足 → **细粒度专家拆分 + 共享专家隔离**。
+2. **第二幕 · DeepSeek-V2（规模化踩坑与补丁）**：Attention 侧祭出 **MLA** 砍穿 KV Cache；MoE 放大到 236B 撞上跨卡 All-to-All 通信暴涨与负载不均 → 补上 **Device-Limited Routing**（限制每 token 最多发去 `M` 台设备）+ 三项辅助均衡损失 + Token Dropping。
+3. **第三幕 · DeepSeek-V3（拆掉拐杖与系统封神）**：去掉与主任务抢梯度的辅助均衡损失、改用**无辅助损失动态偏置均衡**且不再丢 token；把算法与集群焊死——**DualPipe** 隐藏跨节点通信气泡 + **细粒度 FP8 训练** + **MTP**。
+
+### 省时取材读法
+- **DeepSeek-V2（当前在读）**：精读 §2.1 MLA + §2.2 MoE 工程补丁 + 附录 D 消融核账。
+- **DeepSeekMoE**：定点读 §2–§3（约 30 分钟），抓细粒度拆分、共享专家的动机图与 GShard 对比消融表。
+- **DeepSeek-V3**：精读 §2 架构升级（无辅助损失均衡 / MTP）+ §3 基础设施（DualPipe / 跨节点 All-to-All / FP8 训练）。

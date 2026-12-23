@@ -15,6 +15,10 @@
 
 ## 进展记录
 
+- 2026-12-23：**续读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 6 页 §2 Architecture 开篇段，并立项「DeepSeek 三连看（MoE → V2 → V3）」公众号合辑计划（写入 [papers/frontier-ai-2024-2025.md](papers/frontier-ai-2024-2025.md)）。下次从第 6 页 §2.1 Multi-Head Latent Attention 接读。**
+  - **边界筛查**：确认不单读 DeepSeek 67B（本质为 LLaMA 系标准 Dense + 局部 Scaling Law 微调，V2 沿用其 RMSNorm / SwiGLU / Pre-LN 标准件）；DeepSeekMoE 后续定点读 §2–§3 补齐三幕演化的第一幕一手素材。
+  - **三连看叙事主线**：按「工程痛点 → 补丁 → 根治」串起三代演化——DeepSeekMoE（细粒度 + 共享专家解决冗余）→ DeepSeek-V2（MLA + Device-Limited Routing / 辅助均衡损失 / Token Dropping 应对规模化通信）→ DeepSeek-V3（无辅助损失动态偏置 + 不丢 token + DualPipe / FP8 / MTP 系统封神）。
+
 - 2026-12-21：**完成 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 4–5 页 §1 Introduction 收官（第 3–6 段全文 + Figure 2 架构全景图）。下次从第 6 页 §2 Architecture → §2.1 MLA（§2.1.1 Standard MHA）接读（届时同步查对附录 D.1 / D.2 消融）。**
   - **归因纪律与数据背景**：`8.1T` 多源语料相对 67B 数据量更大（尤其中文）且质量更高，再次印证 Figure 1(a) 提分不能全记到架构头上；记下后续翻查第 6 页提及的 **Appendix D.1 / D.2** 核实 MHA/GQA/MQA/MLA 受控对比。
   - **GRPO 演进线打通**：`DeepSeekMath → V2 Chat (RL) → R1`。早在 V2（2024 年中），DeepSeek 已用 GRPO 替代 PPO 做通用对话偏好对齐（省 Critic 显存），后来 R1 才将它配合规则验证器推向长思维链推理 RL；另拆清 `AlpacaEval 2.0` 的 `length-controlled win rate` 旨在抵消 LLM 裁判的 verbosity bias。
