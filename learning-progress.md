@@ -15,8 +15,8 @@
 
 ## 进展记录
 
-- 2026-12-23：**续读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 6 页 §2 Architecture 开篇段，并立项「DeepSeek 三连看（MoE → V2 → V3）」公众号合辑计划（写入 [papers/frontier-ai-2024-2025.md](papers/frontier-ai-2024-2025.md)）。下次从第 6 页 §2.1 Multi-Head Latent Attention 接读。**
-  - **边界筛查**：确认不单读 DeepSeek 67B（本质为 LLaMA 系标准 Dense + 局部 Scaling Law 微调，V2 沿用其 RMSNorm / SwiGLU / Pre-LN 标准件）；DeepSeekMoE 后续定点读 §2–§3 补齐三幕演化的第一幕一手素材。
+- 2026-12-23：**续读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 6 页 §2 Architecture 开篇段与 §2.1 Multi-Head Latent Attention 开篇两段，并立项「DeepSeek 三连看（MoE → V2 → V3）」公众号合辑计划（写入 [papers/frontier-ai-2024-2025.md](papers/frontier-ai-2024-2025.md)）。下次从第 6 页 §2.1.1 Preliminaries: Standard Multi-Head Attention（公式 (1)）接读。**
+  - **边界筛查与消融指路**：确认不单读 DeepSeek 67B（本质为 LLaMA 系标准 Dense + 局部 Scaling Law 微调，V2 沿用其 RMSNorm / SwiGLU / Pre-LN 标准件）；DeepSeekMoE 后续定点读 §2–§3 补齐三幕演化的第一幕一手素材。§2.1 开篇明确了 MHA → MQA/GQA → MLA 论证主线，并将受控对比指路到 **Appendix D.1**（MHA/GQA/MQA 消融）与 **Appendix D.2**（MLA vs MHA），留待 §2.1 推导读完后核账。
   - **三连看叙事主线**：按「工程痛点 → 补丁 → 根治」串起三代演化——DeepSeekMoE（细粒度 + 共享专家解决冗余）→ DeepSeek-V2（MLA + Device-Limited Routing / 辅助均衡损失 / Token Dropping 应对规模化通信）→ DeepSeek-V3（无辅助损失动态偏置 + 不丢 token + DualPipe / FP8 / MTP 系统封神）。
 
 - 2026-12-21：**完成 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 4–5 页 §1 Introduction 收官（第 3–6 段全文 + Figure 2 架构全景图）。下次从第 6 页 §2 Architecture → §2.1 MLA（§2.1.1 Standard MHA）接读（届时同步查对附录 D.1 / D.2 消融）。**
