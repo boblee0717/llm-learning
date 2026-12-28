@@ -15,6 +15,11 @@
 
 ## 进展记录
 
+- 2026-12-28：**续读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 6–8 页 §2.1.1 Standard MHA（公式 (1)–(8)）与 §2.1.2 Low-Rank Key-Value Joint Compression（公式 (9)–(13)），按「一幕一幕 + 配图 + 原文真实维度」慢动作通关第一幕（MHA 病根）、第二幕（低秩 KV 联合压缩）与第三幕前半（吸收 ①：$W^{UK}$ 吸收进 $W^Q$）。下次从第三幕后半「吸收 ②（$W^{UV}$ 吸收进 $W^O$）」真实维度拆解接读，随后进第四幕 §2.1.3 Decoupled RoPE（公式 (14)–(19)）、§2.1.4 Table 1 及 Appendix D.1/D.2 消融核实。**
+  - **MHA 基准与 $d_h n_h \neq d$ 伏笔**：独立答出不存 Q（仅需当前 token）及 KV Cache 元素数 `2 * n_h * d_h * l` 由来；留意原文刻意不把 $d_h n_h$ 简写成 $d$（V2 中 $d=5120$，而 $n_h=128, d_h=128 \Rightarrow d_h n_h=16384$）。
+  - **为何只存 1 条 `512` 维 $\mathbf{c}_t^{KV}$**：打通“并非先算出 32,768 再压回去”的卡点——源头 $\mathbf{h}_t$ 本就只有 `5120` 维，是标准 MHA 硬撑大成 `16384×2` 物化进缓存；MLA 直接把 $\mathbf{h}_t$ 经 $W^{DKV}$ 降维成 1 条 `512` 维底稿并规定全部 128 个头的 K/V 均由此派生（缓存缩水 `64×`）。
+  - **真实维度拆透「吸收 ①」与训推分工**：完整 $W^{UK}$ 为 `16384×512`（升维），单头切片 $W_i^{UK}$ 为 `128×512`，与 $(W_i^{UQ})^T$（`1536×128`）在上线前合并为 `1536×512`，让当前 1 个新词的 Query 临时扩成 `512` 维（用完即弃）直接与历史 10 万词的 `512` 维 $\mathbf{c}_j^{KV}$ 点积。同时分清训练/Prefill 阶段会真按图升维吃满 FlashAttention，而推理 Decode 阶段走矩阵吸收、**显存里从不真正算出 16384 维的 K 和 V**。
+
 - 2026-12-23：**续读 [DeepSeek-V2 论文](papers/deepseek/DeepSeek-V2_Strong_Economical_Efficient_MoE_2024.pdf) 第 6 页 §2 Architecture 开篇段与 §2.1 Multi-Head Latent Attention 开篇两段，并立项「DeepSeek 三连看（MoE → V2 → V3）」公众号合辑计划（写入 [papers/frontier-ai-2024-2025.md](papers/frontier-ai-2024-2025.md)）。下次从第 6 页 §2.1.1 Preliminaries: Standard Multi-Head Attention（公式 (1)）接读。**
   - **边界筛查与消融指路**：确认不单读 DeepSeek 67B（本质为 LLaMA 系标准 Dense + 局部 Scaling Law 微调，V2 沿用其 RMSNorm / SwiGLU / Pre-LN 标准件）；DeepSeekMoE 后续定点读 §2–§3 补齐三幕演化的第一幕一手素材。§2.1 开篇明确了 MHA → MQA/GQA → MLA 论证主线，并将受控对比指路到 **Appendix D.1**（MHA/GQA/MQA 消融）与 **Appendix D.2**（MLA vs MHA），留待 §2.1 推导读完后核账。
   - **三连看叙事主线**：按「工程痛点 → 补丁 → 根治」串起三代演化——DeepSeekMoE（细粒度 + 共享专家解决冗余）→ DeepSeek-V2（MLA + Device-Limited Routing / 辅助均衡损失 / Token Dropping 应对规模化通信）→ DeepSeek-V3（无辅助损失动态偏置 + 不丢 token + DualPipe / FP8 / MTP 系统封神）。
